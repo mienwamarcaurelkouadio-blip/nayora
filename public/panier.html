@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -7,38 +6,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Mon panier | THE SNACK SPOT</title>
+    <title>Mon panier | NAYORA</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .btn-nayora {
+            background: #7543a5;
+            color: white;
+            border: none;
+        }
+
+        .btn-nayora:hover {
+            background: #59317f;
+            color: white;
+        }
+
+        .suivi-carte {
+            background: #f8f4fc;
+            border: 1px solid #eadff4;
+            border-radius: 12px;
+        }
+
+        .lien-suivi {
+            color: #7543a5;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .lien-suivi:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 
 <body>
 
     <!-- NAVIGATION -->
     <header>
-
         <nav class="navbar navbar-expand-lg bg-white shadow-sm">
-
             <div class="container">
 
-                <a class="navbar-brand fw-bold" href="index.html">
-                    MOODIES
+                <a class="navbar-brand fw-bold" href="index.html" style="color:#7543a5;">
+                    NAYORA
                 </a>
 
                 <button class="navbar-toggler" type="button"
                     data-bs-toggle="collapse"
                     data-bs-target="#menuNavigation">
-
                     <span class="navbar-toggler-icon"></span>
-
                 </button>
 
                 <div class="collapse navbar-collapse" id="menuNavigation">
-
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
                         <li class="nav-item">
@@ -46,108 +66,107 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" href="index.html#menu">Nos crêpes</a>
-                        </li>
-
-                        <li class="nav-item">
                             <a class="nav-link active" href="panier.html">Mon panier 🛒</a>
                         </li>
 
-                    </ul>
+                        <li class="nav-item">
+                            <a class="nav-link" href="suivi-commande.html">
+                                Suivre ma commande
+                            </a>
+                        </li>
 
+                    </ul>
                 </div>
 
             </div>
-
         </nav>
-
     </header>
-
 
     <!-- CONTENU DU PANIER -->
     <main class="py-5">
-
         <div class="container">
 
             <div class="text-center mb-5">
+                <p class="fw-bold" style="color:#7543a5;">VOTRE COMMANDE</p>
 
-                <p class="text-warning fw-bold">VOTRE COMMANDE</p>
-
-                <h1 class="fw-bold">
-                    Mon panier 🛒
-                </h1>
+                <h1 class="fw-bold">Mon panier 🛒</h1>
 
                 <p class="text-muted">
-                    Retrouvez ici toutes vos délicieuses crêpes.
+                    Retrouvez ici les produits que vous souhaitez commander.
                 </p>
-
             </div>
 
             <div class="card shadow-sm border-0">
-
                 <div class="card-body p-4">
 
                     <div id="contenu-panier">
-
                         <p class="text-center text-muted">
                             Votre panier est vide pour le moment.
                         </p>
-
                     </div>
 
                     <hr>
 
                     <div class="d-flex justify-content-between align-items-center">
-
                         <h5 class="fw-bold">Total :</h5>
 
-                        <h4 class="fw-bold text-warning" id="total-panier">
+                        <h4 class="fw-bold" id="total-panier" style="color:#7543a5;">
                             0 FCFA
                         </h4>
-
                     </div>
 
-                    <div class="mt-4">
+                    <div class="mt-4 d-flex flex-wrap gap-2">
 
-                        <a href="index.html#menu" class="btn btn-outline-dark">
+                        <a href="index.html" class="btn btn-outline-dark">
                             Continuer mes achats
                         </a>
 
-                        <a href="commande.html" class="btn btn-warning ms-2">
-    Passer la commande
-</a>
-
-                    
+                        <a href="commande.html" class="btn btn-nayora">
+                            Passer la commande
+                        </a>
 
                     </div>
 
                 </div>
+            </div>
 
+            <!-- SUIVI DE COMMANDE -->
+            <div class="suivi-carte p-4 mt-4">
+                <div class="row align-items-center g-3">
+
+                    <div class="col-md-8">
+                        <h5 class="fw-bold mb-2">
+                            Vous avez déjà passé une commande ?
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Consultez son état d'avancement et découvrez si
+                            elle est en attente, en préparation, prête ou livrée.
+                        </p>
+                    </div>
+
+                    <div class="col-md-4 text-md-end">
+                        <a href="suivi-commande.html"
+                           class="btn btn-nayora w-100">
+                            📦 Suivre ma commande
+                        </a>
+                    </div>
+
+                </div>
             </div>
 
         </div>
-
     </main>
-
 
     <!-- FOOTER -->
     <footer class="bg-dark text-white text-center py-3">
-
-        
-
         <p class="mb-0">
-            © 2026 THE SNACK SPOT - Tous droits réservés.
+            © 2026 NAYORA - Tous droits réservés.
         </p>
-
     </footer>
 
-
-    <!-- BOOTSTRAP JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- JAVASCRIPT -->
     <script src="panier.js"></script>
 
 </body>
-
 </html>

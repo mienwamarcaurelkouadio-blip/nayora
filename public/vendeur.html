@@ -1,0 +1,2182 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon espace vendeur | NAYORA</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        
+
+:root {
+    --primary: #7543a5;
+    --primary-dark: #512878;
+    --primary-light: #f1eafa;
+    --background: #f5f3f8;
+    --surface: #ffffff;
+    --dark: #252033;
+    --text: #30283b;
+    --muted: #898397;
+    --border: #e9e5ef;
+    --shadow: 0 8px 25px rgba(42, 26, 61, .06);
+    --shadow-hover: 0 18px 38px rgba(42, 26, 61, .12);
+    --radius: 18px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", sans-serif;
+    overflow-x: hidden;
+}
+
+/* ANIMATIONS */
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reflet {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(120%); }
+}
+
+@keyframes ligneEntree {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* BARRE LATERALE */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 250px;
+    height: 100vh;
+    padding: 28px 18px;
+    background: linear-gradient(160deg, #30203f, #21172e 80%);
+    color: white;
+    z-index: 1000;
+    box-shadow: 8px 0 30px rgba(30, 18, 43, .10);
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 27px;
+    font-weight: 850;
+    letter-spacing: 2px;
+    color: white;
+    margin: 4px 10px 42px;
+}
+
+.sidebar .text-muted {
+    color: #a99bb9 !important;
+    font-size: 10px !important;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding-left: 10px;
+}
+
+.sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    color: #c7bbd2;
+    padding: 13px 14px;
+    margin: 7px 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+    text-decoration: none;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+
+.sidebar .nav-link i {
+    width: 21px;
+    text-align: center;
+    font-size: 18px;
+    transition: transform .25s ease;
+}
+
+.sidebar .nav-link:hover {
+    color: white;
+    background: rgba(255, 255, 255, .08);
+    transform: translateX(3px);
+}
+
+.sidebar .nav-link:hover i {
+    transform: scale(1.08);
+}
+
+.sidebar .nav-link.active {
+    color: white;
+    background: linear-gradient(110deg, #8051ad, #62358d);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .18);
+}
+
+.sidebar hr {
+    border-color: rgba(255, 255, 255, .13);
+    margin: 25px 8px;
+}
+
+.sidebar [hidden] {
+    display: none !important;
+}
+
+/* CONTENU PRINCIPAL */
+
+.main {
+    margin-left: 250px;
+    padding: 30px 36px;
+    min-height: 100vh;
+    animation: apparition .5s ease both;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+    animation: apparition .4s ease both;
+}
+
+/* EN-TETE */
+
+.topbar {
+    min-height: 76px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 22px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+}
+
+.topbar h5 {
+    font-size: 17px;
+    font-weight: 750;
+    color: var(--dark);
+}
+
+.topbar small {
+    color: var(--muted);
+}
+
+/* TITRES */
+
+.section h3,
+.section h4,
+.section h5 {
+    color: var(--dark);
+}
+
+.section h3 {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.section h4 {
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.section p.text-muted {
+    color: var(--muted) !important;
+    font-size: 14px;
+}
+
+/* CARTES STATISTIQUES */
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 145px;
+    padding: 23px;
+    background: linear-gradient(145deg, #fff, #faf8fc);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 7px 22px rgba(42, 26, 61, .055);
+    transform-style: preserve-3d;
+    transition: box-shadow .3s ease, border-color .3s ease;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    background: rgba(117, 67, 165, .045);
+    pointer-events: none;
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: #d9c8e9;
+}
+
+.stat-card h6 {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.stat-card .text-muted {
+    color: var(--muted) !important;
+    font-size: 13px;
+}
+
+.stat-value {
+    color: var(--dark);
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 20px;
+}
+
+/* BLOCS DE CONTENU */
+
+.content-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .25s ease, border-color .25s ease;
+}
+
+.content-card:hover {
+    box-shadow: 0 13px 32px rgba(42, 26, 61, .09);
+    border-color: #ded4e8;
+}
+
+.content-card h5 {
+    font-weight: 750;
+    margin-bottom: 20px;
+}
+
+/* TABLEAUX */
+
+.table {
+    color: var(--text);
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background: #f7f4fa;
+    color: #756b82;
+    border-bottom: 1px solid var(--border);
+    padding: 15px 13px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #f0edf4;
+    font-size: 13px;
+}
+
+.table tbody tr {
+    transition: background .2s ease;
+}
+
+.table tbody tr:hover {
+    background: #faf8fc;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* BOUTONS */
+
+.btn-primary-custom,
+.btn-primary {
+    background: linear-gradient(115deg, #8050ae, #62358d);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 17px;
+    font-weight: 650;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.btn-primary-custom:hover,
+.btn-primary:hover {
+    background: linear-gradient(115deg, #704099, #512878);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(89, 49, 126, .22);
+}
+
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger {
+    border-radius: 9px;
+}
+
+/* FORMULAIRES */
+
+.form-control,
+.form-select {
+    border: 1px solid #e4deeb;
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: var(--text);
+    font-size: 14px;
+    background-color: white;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #9b73bd;
+    box-shadow: 0 0 0 3px rgba(117, 67, 165, .11);
+}
+
+.form-label {
+    color: #51475f;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+/* IMAGES PRODUITS */
+
+.product-image {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: #f6f3f8;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.product-image:hover {
+    transform: scale(1.06);
+    box-shadow: 0 8px 18px rgba(42, 26, 61, .15);
+}
+
+/* STATUTS DES COMMANDES */
+
+.statut-en-attente {
+    color: #a45c08 !important;
+    background: #fff3dc !important;
+    border-color: #f4dfb8 !important;
+}
+
+.statut-en-preparation {
+    color: #2866a6 !important;
+    background: #e7f1ff !important;
+    border-color: #c9ddf6 !important;
+}
+
+.statut-prete {
+    color: #6942a1 !important;
+    background: #f0e8fb !important;
+    border-color: #ddc9f1 !important;
+}
+
+.statut-livree {
+    color: #23774d !important;
+    background: #e4f5eb !important;
+    border-color: #c5e8d3 !important;
+}
+
+.statut-annulee {
+    color: #b33d4b !important;
+    background: #ffeaed !important;
+    border-color: #f3cbd1 !important;
+}
+
+.statut-badge {
+    display: inline-block;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-attente {
+    color: #a45c08;
+    background: #fff3dc;
+}
+
+.badge-preparation {
+    color: #2866a6;
+    background: #e7f1ff;
+}
+
+.badge-prete {
+    color: #6942a1;
+    background: #f0e8fb;
+}
+
+.badge-livree {
+    color: #23774d;
+    background: #e4f5eb;
+}
+
+.badge-annulee {
+    color: #b33d4b;
+    background: #ffeaed;
+}
+
+.statut-anime {
+    animation: apparition .25s ease;
+}
+
+/* MODALES */
+
+.modal-content {
+    border: 1px solid rgba(255, 255, 255, .7);
+    border-radius: 19px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(25, 15, 38, .22);
+}
+
+.modal-header {
+    background: #faf8fc;
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+}
+
+.modal-title {
+    color: var(--dark);
+    font-weight: 800;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border);
+    padding: 17px 24px;
+}
+
+/* ALERTES */
+
+.alert {
+    border-radius: 11px;
+    font-size: 13px;
+}
+
+/* ANIMATION DES LIGNES */
+
+.ligne-animee {
+    animation: ligneEntree .4s ease both;
+}
+
+/* BARRES DE DEFILEMENT */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cfc5da;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a990bd;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+    .main {
+        padding: 25px 22px;
+    }
+
+    .stat-value {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 72px;
+        padding: 22px 10px;
+    }
+
+    .brand {
+        font-size: 17px;
+        letter-spacing: 0;
+        text-align: center;
+        margin: 7px 0 35px;
+    }
+
+    .sidebar .text-muted,
+    .sidebar .nav-link span {
+        display: none;
+    }
+
+    .sidebar .nav-link {
+        justify-content: center;
+        padding: 14px 8px;
+    }
+
+    .sidebar .nav-link i {
+        font-size: 20px;
+    }
+
+    .main {
+        margin-left: 72px;
+        padding: 18px 13px;
+    }
+
+    .topbar {
+        padding: 13px 15px;
+        margin-bottom: 23px;
+    }
+
+    .content-card {
+        padding: 16px;
+    }
+
+    .section h3 {
+        font-size: 21px;
+    }
+
+    .stat-card {
+        padding: 17px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main {
+        padding: 13px 9px;
+    }
+
+    .topbar {
+        border-radius: 13px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 11px 9px;
+    }
+}
+
+/* ACCESSIBILITE */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <div id="zone-notifications" class="position-fixed top-0 end-0 p-3"
+     style="z-index: 99999; width: 350px; max-width: 100%;">
+</div>
+<aside class="sidebar">
+
+    <div class="brand">NAYORA.</div>
+
+    <div class="mb-3 text-muted small">MENU PRINCIPAL</div>
+
+    <a class="nav-link active" data-section="dashboard">
+        <i class="bi bi-grid"></i>
+        <span>Tableau de bord</span>
+    </a>
+
+    <a href="#" id="btn-voir-boutique" class="nav-link" target="_blank" hidden>
+        <i class="bi bi-shop"></i>
+        <span>Voir ma boutique</span>
+    </a>
+
+    <a class="nav-link" data-section="produits">
+        <i class="bi bi-box-seam"></i>
+        <span>Mes produits</span>
+    </a>
+
+    <a class="nav-link" data-section="commandes">
+        <i class="bi bi-receipt"></i>
+        <span>Mes commandes</span>
+    </a>
+
+    <a class="nav-link" data-section="statistiques">
+        <i class="bi bi-bar-chart"></i>
+        <span>Statistiques</span>
+    </a>
+
+    <hr>
+
+    <a class="nav-link" id="btn-deconnexion">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Déconnexion</span>
+    </a>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar d-flex justify-content-between align-items-center">
+    <div>
+        <h5 class="mb-1">Espace vendeur</h5>
+        <small id="nom-vendeur">Chargement...</small>
+    </div>
+
+    <div class="rounded-circle d-flex align-items-center justify-content-center"
+         style="width:42px;height:42px;background:#f2ebf8;color:#6c3b9b;">
+        <i class="bi bi-person fs-5"></i>
+    </div>
+</header>
+
+<!-- TABLEAU DE BORD -->
+<section id="dashboard" class="section active">
+    
+
+    
+    <h5 class="fw-bold mb-3">Inventaire de votre boutique</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-box-seam"></i></div>
+                <div class="text-muted">Nombre de produits</div>
+                <div class="stat-value" id="stat-produits">0</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-boxes"></i></div>
+                <div class="text-muted">Stock total</div>
+                <div class="stat-value" id="stat-stock">0</div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Activité commerciale</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-receipt"></i></div>
+                <div class="text-muted">Total des commandes</div>
+                <div class="stat-value" id="stat-total">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-hourglass-split"></i></div>
+                <div class="text-muted">En attente</div>
+                <div class="stat-value" id="stat-attente">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-arrow-repeat"></i></div>
+                <div class="text-muted">En préparation</div>
+                <div class="stat-value" id="stat-preparation">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-check-circle"></i></div>
+                <div class="text-muted">Prêtes</div>
+                <div class="stat-value" id="stat-pretes">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-truck"></i></div>
+                <div class="text-muted">Livrées</div>
+                <div class="stat-value" id="stat-livrees">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-x-circle"></i></div>
+                <div class="text-muted">Annulées</div>
+                <div class="stat-value" id="stat-annulees">0</div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-md-12">
+            <div class="stat-card">
+                <div class="stat-icon mb-3"><i class="bi bi-cash-stack"></i></div>
+                <div class="text-muted">Chiffre d'affaires livré</div>
+                <div class="stat-value" id="stat-ca">0 FCFA</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h5 class="mb-1">Dernières commandes</h5>
+                <p class="text-muted mb-0">Suivez les commandes récentes de votre boutique.</p>
+            </div>
+            <button class="btn btn-primary-custom" onclick="ouvrirSection('commandes')">
+                Voir toutes <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+
+        <div id="dashboard-dernieres-commandes">
+            <p class="text-muted mb-0">Chargement des commandes...</p>
+        </div>
+    </div>
+
+    <div class="content-card">
+        <h5>Gérez votre boutique</h5>
+        <p class="text-muted mb-0">
+            Ajoutez de nouveaux produits, actualisez vos stocks et suivez les commandes de vos clients.
+        </p>
+        <button class="btn btn-primary-custom mt-3" onclick="ouvrirSection('produits')">
+            Gérer mes produits <i class="bi bi-arrow-right"></i>
+        </button>
+    </div>
+
+</section>
+
+<!-- PRODUITS -->
+<section id="produits" class="section">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h3>Mes produits</h3>
+            <p class="text-muted mb-0">Gérez le catalogue de votre boutique.</p>
+        </div>
+
+        <button class="btn btn-primary-custom" onclick="ouvrirModal()">
+            <i class="bi bi-plus-lg"></i> Ajouter un produit
+        </button>
+    </div>
+
+    <div id="message" class="mb-3"></div>
+
+    <div class="content-card table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th><th>Image</th><th>Nom</th>
+                    <th>Prix</th><th>Stock</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="table-produits">
+                <tr><td colspan="6" class="text-center py-4">Chargement des produits...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<!-- COMMANDES -->
+<section id="commandes" class="section">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h3>Mes commandes</h3>
+            <p class="text-muted mb-0">Consultez et gérez les commandes de votre boutique.</p>
+        </div>
+
+        <button class="btn btn-primary-custom" onclick="chargerCommandes()">
+            <i class="bi bi-arrow-clockwise"></i> Actualiser
+        </button>
+    </div>
+
+    <div class="content-card mb-3">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <input type="search" id="recherche-commandes" class="form-control"
+                       placeholder="Rechercher un numéro ou un client...">
+            </div>
+
+            <div class="col-md-6">
+                <select id="filtre-statut" class="form-select" onchange="chargerCommandes()">
+                    <option value="">Tous les statuts</option>
+                    <option value="En attente">En attente</option>
+                    <option value="En préparation">En préparation</option>
+                    <option value="Prête">Prête</option>
+                    <option value="Livrée">Livrée</option>
+                    <option value="Annulée">Annulée</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-card table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>N° commande</th><th>Client</th><th>Date</th>
+                    <th>Montant</th><th>Statut</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="table-commandes">
+                <tr><td colspan="6" class="text-center py-4">Chargement des commandes...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<!-- STATISTIQUES -->
+<section id="statistiques" class="section">
+
+    <div class="mb-4">
+        <h3>Statistiques</h3>
+        <p class="text-muted">Suivez les performances de votre boutique.</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Total des commandes</p><h3 id="stats-page-total">0</h3></div></div>
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">En attente</p><h3 id="stats-page-attente">0</h3></div></div>
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">En préparation</p><h3 id="stats-page-preparation">0</h3></div></div>
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Prêtes</p><h3 id="stats-page-pretes">0</h3></div></div>
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Livrées</p><h3 id="stats-page-livrees">0</h3></div></div>
+        <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Annulées</p><h3 id="stats-page-annulees">0</h3></div></div>
+        <div class="col-12"><div class="content-card"><p class="text-muted mb-1">Chiffre d'affaires livré</p><h3 id="stats-page-ca">0 FCFA</h3></div></div>
+    </div>
+
+</section>
+
+</main>
+
+<!-- MODAL PRODUIT -->
+<div class="modal fade" id="modalProduit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titre-modal">Ajouter un produit</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="form-produit">
+                    <input type="hidden" id="produit-id">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="nom">Nom du produit</label>
+                        <input type="text" class="form-control" id="nom" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" id="description" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="image">Image</label>
+                        <input type="text" class="form-control" id="image" required placeholder="images/produit.jpg">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="prix">Prix (FCFA)</label>
+                            <input type="number" class="form-control" id="prix" min="1" required>
+                        </div>
+
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="stock">Stock</label>
+                            <input type="number" class="form-control" id="stock" min="0" required>
+                        </div>
+                    </div>
+
+                    <div id="message-modal" class="small mb-3"></div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100" id="btn-enregistrer">
+                        Enregistrer le produit
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL COMMANDE -->
+<div class="modal fade" id="modalCommande" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails de la commande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="details-commande">Chargement...</div>
+                <hr>
+
+                <h6 class="fw-bold">Modifier le statut</h6>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <select id="nouveau-statut" class="form-select">
+                        <option value="En attente">En attente</option>
+                        <option value="En préparation">En préparation</option>
+                        <option value="Prête">Prête</option>
+                        <option value="Livrée">Livrée</option>
+                        <option value="Annulée">Annulée</option>
+                    </select>
+
+                    <button class="btn btn-primary-custom" id="btn-statut" onclick="modifierStatutCommande()">
+                        Enregistrer
+                    </button>
+                </div>
+
+                <div id="message-statut" class="small mt-2"></div>
+                <hr>
+
+                <h6 class="fw-bold">Historique de la commande</h6>
+                <div id="historique-commande" class="small">Aucun historique.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+"use strict";
+
+const modalProduit = new bootstrap.Modal(document.getElementById("modalProduit"));
+const modalCommande = new bootstrap.Modal(document.getElementById("modalCommande"));
+
+let produits = [];
+let commandeSelectionnee = null;
+let timerRechercheCommandes = null;
+
+const statutsDisponibles = [
+    "En attente",
+    "En préparation",
+    "Prête",
+    "Livrée",
+    "Annulée"
+];
+
+const classesStatuts = {
+    "En attente": "statut-en-attente",
+    "En préparation": "statut-en-preparation",
+    "Prête": "statut-prete",
+    "Livrée": "statut-livree",
+    "Annulée": "statut-annulee"
+};
+
+// =====================================
+// NAVIGATION
+// =====================================
+
+function ouvrirSection(nom) {
+    const section = document.getElementById(nom);
+    if (!section) return;
+
+    document.querySelectorAll(".section").forEach(element => {
+        element.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-link[data-section]").forEach(element => {
+        element.classList.remove("active");
+    });
+
+    section.classList.add("active");
+
+    const lien = document.querySelector(`[data-section="${nom}"]`);
+    if (lien) lien.classList.add("active");
+
+    if (nom === "commandes") chargerCommandes();
+    if (nom === "statistiques") chargerStatistiques();
+}
+
+document.querySelectorAll(".nav-link[data-section]").forEach(lien => {
+    lien.addEventListener("click", () => {
+        ouvrirSection(lien.dataset.section);
+    });
+});
+
+// =====================================
+// VERIFICATION DE LA SESSION
+// =====================================
+
+async function verifierSession() {
+    try {
+        const reponse = await fetch("/api/mon-compte", {
+            cache: "no-store"
+        });
+
+        if (!reponse.ok) {
+            window.location.href = "/connexion-vendeur.html";
+            return false;
+        }
+
+        const utilisateur = await reponse.json();
+
+        if (utilisateur.role !== "vendeur") {
+            window.location.href = "/connexion-vendeur.html";
+            return false;
+        }
+
+        document.getElementById("nom-vendeur").textContent =
+            utilisateur.boutique_nom || utilisateur.nom || "Votre boutique";
+
+        // Configurer le bouton Voir ma boutique
+        const boutonBoutique = document.getElementById("btn-voir-boutique");
+
+        if (utilisateur.boutique_id) {
+            boutonBoutique.href = `/boutique.html?id=${utilisateur.boutique_id}`;
+            boutonBoutique.hidden = false;
+        }
+
+        return true;
+
+    } catch (erreur) {
+        console.error("Erreur de session :", erreur);
+        window.location.href = "/connexion-vendeur.html";
+        return false;
+    }
+}
+
+// =====================================
+// FONCTION POUR SECURISER LE TEXTE HTML
+// =====================================
+
+function echapperHTML(valeur) {
+    return String(valeur ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
+
+// =====================================
+// CHARGER LES PRODUITS
+// =====================================
+
+async function chargerProduits() {
+    const tableau = document.getElementById("table-produits");
+
+    try {
+        const reponse = await fetch("/api/vendeur/produits", {
+            cache: "no-store"
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(resultat.message || "Impossible de charger les produits.");
+        }
+
+        produits = Array.isArray(resultat) ? resultat : [];
+
+        tableau.innerHTML = "";
+
+        let totalStock = 0;
+
+        produits.forEach(produit => {
+            totalStock += Number(produit.stock) || 0;
+
+            const ligne = document.createElement("tr");
+
+            const celluleId = document.createElement("td");
+            celluleId.textContent = produit.id;
+
+            const celluleImage = document.createElement("td");
+
+            const image = document.createElement("img");
+            image.src = produit.image
+                ? "/" + encodeURI(String(produit.image).replace(/^\/+/, ""))
+                : "";
+
+            image.alt = produit.nom || "Produit";
+            image.className = "product-image";
+
+            image.onerror = () => {
+                image.style.display = "none";
+            };
+
+            celluleImage.appendChild(image);
+
+            const celluleNom = document.createElement("td");
+            celluleNom.textContent = produit.nom || "";
+
+            const cellulePrix = document.createElement("td");
+            cellulePrix.textContent =
+                (Number(produit.prix) || 0).toLocaleString("fr-FR") + " FCFA";
+
+            const celluleStock = document.createElement("td");
+
+            const badge = document.createElement("span");
+            badge.className = "badge " +
+                (Number(produit.stock) > 0 ? "bg-success" : "bg-danger");
+
+            badge.textContent = Number(produit.stock) || 0;
+            celluleStock.appendChild(badge);
+
+            const celluleActions = document.createElement("td");
+
+            const boutonModifier = document.createElement("button");
+            boutonModifier.className = "btn btn-sm btn-outline-primary me-1";
+            boutonModifier.innerHTML = '<i class="bi bi-pencil"></i>';
+            boutonModifier.title = "Modifier";
+
+            boutonModifier.addEventListener("click", () => {
+                modifierProduit(produit.id);
+            });
+
+            const boutonSupprimer = document.createElement("button");
+            boutonSupprimer.className = "btn btn-sm btn-outline-danger";
+            boutonSupprimer.innerHTML = '<i class="bi bi-trash"></i>';
+            boutonSupprimer.title = "Supprimer";
+
+            boutonSupprimer.addEventListener("click", () => {
+                supprimerProduit(produit.id);
+            });
+
+            celluleActions.append(boutonModifier, boutonSupprimer);
+
+            ligne.append(
+                celluleId,
+                celluleImage,
+                celluleNom,
+                cellulePrix,
+                celluleStock,
+                celluleActions
+            );
+
+            tableau.appendChild(ligne);
+        });
+
+        if (produits.length === 0) {
+            tableau.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        Aucun produit dans votre boutique.
+                    </td>
+                </tr>
+            `;
+        }
+
+        document.getElementById("stat-produits").textContent = produits.length;
+        document.getElementById("stat-stock").textContent = totalStock;
+        initialiserAnimations();
+
+    } catch (erreur) {
+        console.error("Erreur produits :", erreur);
+
+        tableau.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-danger text-center py-4">
+                    ${echapperHTML(erreur.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// =====================================
+// COULEURS DES STATUTS
+// =====================================
+
+function classeBadgeStatut(statut) {
+    const classes = {
+        "En attente": "badge-attente",
+        "En préparation": "badge-preparation",
+        "Prête": "badge-prete",
+        "Livrée": "badge-livree",
+        "Annulée": "badge-annulee"
+    };
+
+    return classes[statut] || "bg-light text-dark";
+}
+
+// =====================================
+// CHARGER LES COMMANDES
+// =====================================
+
+async function chargerCommandes() {
+    const tableau = document.getElementById("table-commandes");
+
+    try {
+        const recherche = document.getElementById("recherche-commandes").value.trim();
+        const statutFiltre = document.getElementById("filtre-statut").value;
+
+        const parametres = new URLSearchParams();
+
+        if (recherche) parametres.set("recherche", recherche);
+        if (statutFiltre) parametres.set("statut", statutFiltre);
+
+        const reponse = await fetch(
+            `/api/vendeur/commandes?${parametres.toString()}`,
+            { cache: "no-store" }
+        );
+
+        const commandes = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(commandes.message || "Impossible de charger les commandes.");
+        }
+
+        tableau.innerHTML = "";
+
+        if (!Array.isArray(commandes) || commandes.length === 0) {
+            tableau.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        Aucune commande trouvée.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        commandes.forEach(commande => {
+            const ligne = document.createElement("tr");
+
+            // NUMERO
+            const celluleNumero = document.createElement("td");
+            celluleNumero.textContent = "#" + commande.id;
+
+            // CLIENT
+            const celluleClient = document.createElement("td");
+
+            const nomClient = document.createElement("strong");
+            nomClient.textContent = commande.nom_client || "Client";
+
+            const telephone = document.createElement("small");
+            telephone.className = "d-block";
+            telephone.textContent = commande.telephone || "";
+
+            celluleClient.append(nomClient, telephone);
+
+            // DATE
+            const celluleDate = document.createElement("td");
+
+            celluleDate.textContent = commande.date_commande
+                ? new Date(commande.date_commande).toLocaleDateString("fr-FR")
+                : "Non disponible";
+
+            // MONTANT
+            const celluleMontant = document.createElement("td");
+
+            celluleMontant.textContent =
+                (Number(commande.total_boutique) || 0).toLocaleString("fr-FR")
+                + " FCFA";
+
+            // STATUT
+            const celluleStatut = document.createElement("td");
+
+            const select = document.createElement("select");
+            select.className = "form-select form-select-sm";
+
+            statutsDisponibles.forEach(statut => {
+                const option = document.createElement("option");
+                option.value = statut;
+                option.textContent = statut;
+                select.appendChild(option);
+            });
+
+            select.value = statutsDisponibles.includes(commande.statut)
+                ? commande.statut
+                : "En attente";
+
+            function appliquerCouleur(animer = false) {
+                select.classList.remove(...Object.values(classesStatuts));
+
+                if (classesStatuts[select.value]) {
+                    select.classList.add(classesStatuts[select.value]);
+                }
+
+                if (animer) {
+                    select.classList.remove("statut-anime");
+                    void select.offsetWidth;
+                    select.classList.add("statut-anime");
+                }
+            }
+
+            appliquerCouleur();
+
+            // MODIFICATION DIRECTE DU STATUT
+            select.addEventListener("change", async () => {
+
+                const ancienStatut = commande.statut;
+                const nouveauStatut = select.value;
+
+                let fenetreWhatsApp = null;
+                let lienWhatsApp = null;
+
+                appliquerCouleur(true);
+                select.disabled = true;
+
+                // Préparer le lien WhatsApp si la commande devient prête.
+                if (nouveauStatut === "Prête") {
+
+                    let numero = String(commande.telephone || "")
+                        .replace(/\D/g, "");
+
+                    if (numero.startsWith("0")) {
+                        numero = "225" + numero.substring(1);
+                    } else if (numero && !numero.startsWith("225")) {
+                        numero = "225" + numero;
+                    }
+
+                    if (numero.length >= 12) {
+                        const message =
+                            `Bonjour ${commande.nom_client || ""} ! 😊
+
+Votre commande sur NAYORA est prête ! 🎉
+
+Vous pouvez nous contacter pour organiser la récupération.
+
+Merci pour votre confiance !`;
+
+                        lienWhatsApp =
+                            `https://wa.me/${numero}?text=${encodeURIComponent(message)}`;
+
+                        fenetreWhatsApp = window.open("about:blank", "_blank");
+                    }
+                }
+
+                try {
+                    await envoyerNouveauStatut(commande.id, nouveauStatut);
+
+                    if (lienWhatsApp && fenetreWhatsApp) {
+                        fenetreWhatsApp.location.href = lienWhatsApp;
+                    }
+
+                    commande.statut = nouveauStatut;
+
+                    await chargerCommandes();
+                    await chargerStatistiques();
+                    await chargerCommandesDashboard();
+
+                } catch (erreur) {
+
+                    if (fenetreWhatsApp) fenetreWhatsApp.close();
+
+                    alert(erreur.message);
+
+                    commande.statut = ancienStatut;
+                    await chargerCommandes();
+
+                } finally {
+                    select.disabled = false;
+                }
+            });
+
+            celluleStatut.appendChild(select);
+
+            // ACTIONS
+            const celluleActions = document.createElement("td");
+
+            const boutonVoir = document.createElement("button");
+            boutonVoir.className = "btn btn-sm btn-outline-primary";
+            boutonVoir.textContent = "Voir";
+
+            boutonVoir.addEventListener("click", () => {
+                voirCommande(commande.id);
+            });
+
+            celluleActions.appendChild(boutonVoir);
+
+            ligne.append(
+                celluleNumero,
+                celluleClient,
+                celluleDate,
+                celluleMontant,
+                celluleStatut,
+                celluleActions
+            );
+
+            tableau.appendChild(ligne);
+        });
+
+        initialiserAnimations();
+
+    } catch (erreur) {
+        console.error("Erreur commandes :", erreur);
+
+        tableau.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-danger text-center py-4">
+                    ${echapperHTML(erreur.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// =====================================
+// ENREGISTRER UN NOUVEAU STATUT
+// =====================================
+
+async function envoyerNouveauStatut(id, statut) {
+
+    const reponse = await fetch(
+        `/api/vendeur/commandes/${id}/statut`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ statut })
+        }
+    );
+
+    const resultat = await reponse.json();
+
+    if (!reponse.ok) {
+        throw new Error(
+            resultat.message || "Impossible de modifier le statut."
+        );
+    }
+
+    return resultat;
+}
+
+// =====================================
+// VOIR LES DETAILS D'UNE COMMANDE
+// =====================================
+
+async function voirCommande(id) {
+
+    commandeSelectionnee = id;
+
+    document.getElementById("details-commande").textContent = "Chargement...";
+    document.getElementById("historique-commande").textContent = "Chargement...";
+    document.getElementById("message-statut").textContent = "";
+
+    modalCommande.show();
+
+    try {
+        const reponse = await fetch(
+            `/api/vendeur/commandes/${id}`,
+            { cache: "no-store" }
+        );
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(resultat.message || "Impossible de charger cette commande.");
+        }
+
+        const commande = resultat.commande;
+        const produitsCommande = commande.produits || [];
+
+        document.getElementById("nouveau-statut").value =
+            commande.statut || "En attente";
+
+        const details = document.getElementById("details-commande");
+
+        details.innerHTML = `
+            <h6 class="fw-bold">Commande #${echapperHTML(commande.id)}</h6>
+
+            <p><strong>Client :</strong> <span id="detail-client"></span></p>
+            <p><strong>Téléphone :</strong> <span id="detail-telephone"></span></p>
+            <p><strong>Adresse :</strong> <span id="detail-adresse"></span></p>
+            <p><strong>Réception :</strong> <span id="detail-reception"></span></p>
+            <p><strong>Paiement :</strong> <span id="detail-paiement"></span></p>
+
+            <h6 class="fw-bold">Produits commandés</h6>
+
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="details-produits"></tbody>
+                </table>
+            </div>
+
+            <h5 class="text-end fw-bold">
+                Total : ${(Number(commande.total_boutique) || 0).toLocaleString("fr-FR")} FCFA
+            </h5>
+        `;
+
+        document.getElementById("detail-client").textContent =
+            commande.nom_client || "";
+
+        document.getElementById("detail-telephone").textContent =
+            commande.telephone || "";
+
+        document.getElementById("detail-adresse").textContent =
+            commande.adresse || "";
+
+        document.getElementById("detail-reception").textContent =
+            commande.mode_reception || "";
+
+        document.getElementById("detail-paiement").textContent =
+            commande.mode_paiement || "";
+
+        const tableauProduits = document.getElementById("details-produits");
+
+        produitsCommande.forEach(produit => {
+
+            const ligne = document.createElement("tr");
+
+            const nom = document.createElement("td");
+            nom.textContent = produit.nom || "Produit";
+
+            const quantite = document.createElement("td");
+            quantite.textContent = produit.quantite ?? 0;
+
+            const prix = document.createElement("td");
+            prix.textContent =
+                (Number(produit.prix_unitaire) || 0).toLocaleString("fr-FR")
+                + " FCFA";
+
+            const sousTotal = document.createElement("td");
+            sousTotal.textContent =
+                (Number(produit.sous_total) || 0).toLocaleString("fr-FR")
+                + " FCFA";
+
+            ligne.append(nom, quantite, prix, sousTotal);
+            tableauProduits.appendChild(ligne);
+        });
+
+        const historique = document.getElementById("historique-commande");
+        historique.innerHTML = "";
+
+        if (Array.isArray(resultat.historique) && resultat.historique.length) {
+
+            resultat.historique.forEach(element => {
+
+                const ligne = document.createElement("p");
+                ligne.className = "border-bottom pb-2";
+
+                ligne.textContent =
+                    `${element.ancien_statut || "Création"} → ${element.nouveau_statut} | ` +
+                    `${element.utilisateur || "Utilisateur"} | ` +
+                    `${element.date_modification
+                        ? new Date(element.date_modification).toLocaleString("fr-FR")
+                        : ""}`;
+
+                historique.appendChild(ligne);
+            });
+
+        } else {
+            historique.textContent = "Aucun changement de statut enregistré.";
+        }
+
+    } catch (erreur) {
+        console.error("Erreur détail commande :", erreur);
+
+        document.getElementById("details-commande").textContent =
+            erreur.message;
+
+        document.getElementById("historique-commande").textContent = "";
+    }
+}
+
+// =====================================
+// MODIFIER LE STATUT DEPUIS LE MODAL
+// =====================================
+
+async function modifierStatutCommande() {
+
+    if (!commandeSelectionnee) return;
+
+    const bouton = document.getElementById("btn-statut");
+    const message = document.getElementById("message-statut");
+
+    const statut = document.getElementById("nouveau-statut").value;
+
+    bouton.disabled = true;
+
+    message.className = "small mt-2 text-muted";
+    message.textContent = "Enregistrement...";
+
+    try {
+        const resultat = await envoyerNouveauStatut(
+            commandeSelectionnee,
+            statut
+        );
+
+        message.className = "small mt-2 text-success";
+        message.textContent =
+            resultat.message || "Statut modifié avec succès.";
+
+        await chargerCommandes();
+        await chargerStatistiques();
+        await chargerCommandesDashboard();
+
+        await voirCommande(commandeSelectionnee);
+
+    } catch (erreur) {
+
+        message.className = "small mt-2 text-danger";
+        message.textContent = erreur.message;
+
+    } finally {
+        bouton.disabled = false;
+    }
+}
+
+// =====================================
+// STATISTIQUES VENDEUR
+// =====================================
+
+async function chargerStatistiques() {
+
+    try {
+        const reponse = await fetch(
+            "/api/vendeur/statistiques-commandes",
+            { cache: "no-store" }
+        );
+
+        const stats = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(stats.message || "Impossible de charger les statistiques.");
+        }
+
+        const valeurs = {
+            "stat-total": stats.total_commandes || 0,
+            "stat-attente": stats.en_attente || 0,
+            "stat-preparation": stats.en_preparation || 0,
+            "stat-pretes": stats.pretes || 0,
+            "stat-livrees": stats.livrees || 0,
+            "stat-annulees": stats.annulees || 0,
+
+            "stats-page-total": stats.total_commandes || 0,
+            "stats-page-attente": stats.en_attente || 0,
+            "stats-page-preparation": stats.en_preparation || 0,
+            "stats-page-pretes": stats.pretes || 0,
+            "stats-page-livrees": stats.livrees || 0,
+            "stats-page-annulees": stats.annulees || 0
+        };
+
+        Object.entries(valeurs).forEach(([id, valeur]) => {
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = valeur;
+            }
+        });
+
+        const chiffreAffaires =
+            (Number(stats.chiffre_affaires) || 0).toLocaleString("fr-FR")
+            + " FCFA";
+
+        document.getElementById("stat-ca").textContent = chiffreAffaires;
+        document.getElementById("stats-page-ca").textContent = chiffreAffaires;
+
+    } catch (erreur) {
+        console.error("Erreur statistiques :", erreur);
+    }
+}
+
+
+
+let commandesDejaConnues = null;
+
+
+function notifierNouvelleCommande(commande) {
+
+    const zone = document.getElementById("zone-notifications");
+
+    if (!zone) {
+        console.error("Zone de notifications introuvable !");
+        return;
+    }
+
+    const notification = document.createElement("div");
+
+    notification.className = "alert shadow-lg mb-3";
+    notification.style.cssText = `
+        background: #7543a5;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 18px;
+        animation: apparitionNotification .4s ease;
+    `;
+
+    notification.innerHTML = `
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <strong>Nouvelle commande reçue !</strong>
+                <div class="mt-2">Commande #${commande.id}</div>
+                <div>Client : ${commande.nom_client || "Client"}</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white"
+                    aria-label="Fermer"></button>
+        </div>
+        <button class="btn btn-light btn-sm mt-3">
+            Voir la commande
+        </button>
+    `;
+
+    notification.querySelector(".btn-close").addEventListener("click", () => {
+        notification.remove();
+    });
+
+    notification.querySelector(".btn-light").addEventListener("click", () => {
+        ouvrirSection("commandes");
+        voirCommande(commande.id);
+        notification.remove();
+    });
+
+    zone.appendChild(notification);
+
+    setTimeout(() => {
+        notification.remove();
+    }, 10000);
+
+    if ("Notification" in window &&
+        Notification.permission === "granted") {
+        new Notification("NAYORA - Nouvelle commande", {
+            body: `Commande #${commande.id} reçue de ${commande.nom_client || "Client"}`
+        });
+    }
+}
+
+
+// =====================================
+// DERNIERES COMMANDES DU TABLEAU DE BORD
+// =====================================
+
+async function chargerCommandesDashboard() {
+
+    const conteneur =
+        document.getElementById("dashboard-dernieres-commandes");
+
+    try {
+        const reponse = await fetch(
+            "/api/vendeur/commandes",
+            { cache: "no-store" }
+        );
+
+        const commandes = await reponse.json();
+// Détecter les nouvelles commandes
+if (commandesDejaConnues !== null) {
+
+    const nouvellesCommandes = commandes.filter(commande =>
+        !commandesDejaConnues.includes(Number(commande.id))
+    );
+
+    nouvellesCommandes.forEach(notifierNouvelleCommande);
+}
+
+commandesDejaConnues = commandes.map(commande =>
+    Number(commande.id)
+);
+        if (!reponse.ok) {
+            throw new Error(commandes.message || "Impossible de charger les commandes.");
+        }
+
+        conteneur.innerHTML = "";
+
+        if (!Array.isArray(commandes) || commandes.length === 0) {
+            conteneur.textContent =
+                "Aucune commande reçue pour le moment.";
+            return;
+        }
+
+        commandes.slice(0, 5).forEach(commande => {
+
+            const ligne = document.createElement("div");
+
+            ligne.className =
+                "d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-3";
+
+            const infos = document.createElement("div");
+
+            const numero = document.createElement("strong");
+            numero.textContent = `Commande #${commande.id}`;
+
+            const client = document.createElement("div");
+            client.className = "text-muted small";
+            client.textContent = commande.nom_client || "Client";
+
+            infos.append(numero, client);
+
+            const actions = document.createElement("div");
+            actions.className = "d-flex align-items-center gap-2";
+
+            const statut = document.createElement("span");
+            statut.className =
+                "statut-badge " + classeBadgeStatut(commande.statut);
+
+            statut.textContent = commande.statut || "En attente";
+
+            const bouton = document.createElement("button");
+            bouton.className = "btn btn-sm btn-outline-primary";
+            bouton.textContent = "Voir";
+
+            bouton.addEventListener("click", () => {
+                ouvrirSection("commandes");
+                voirCommande(commande.id);
+            });
+
+            actions.append(statut, bouton);
+            ligne.append(infos, actions);
+
+            conteneur.appendChild(ligne);
+        });
+
+    } catch (erreur) {
+        console.error("Erreur dernières commandes :", erreur);
+
+        conteneur.textContent =
+            "Impossible de charger les dernières commandes.";
+    }
+}
+
+// =====================================
+// AJOUTER UN PRODUIT
+// =====================================
+
+function ouvrirModal() {
+
+    document.getElementById("form-produit").reset();
+
+    document.getElementById("produit-id").value = "";
+
+    document.getElementById("titre-modal").textContent =
+        "Ajouter un produit";
+
+    document.getElementById("btn-enregistrer").textContent =
+        "Enregistrer le produit";
+
+    document.getElementById("message-modal").textContent = "";
+
+    modalProduit.show();
+}
+
+// =====================================
+// MODIFIER UN PRODUIT
+// =====================================
+
+function modifierProduit(id) {
+
+    const produit = produits.find(
+        element => Number(element.id) === Number(id)
+    );
+
+    if (!produit) return;
+
+    document.getElementById("produit-id").value = produit.id;
+    document.getElementById("nom").value = produit.nom || "";
+    document.getElementById("description").value = produit.description || "";
+    document.getElementById("image").value = produit.image || "";
+    document.getElementById("prix").value = produit.prix;
+    document.getElementById("stock").value = produit.stock;
+
+    document.getElementById("titre-modal").textContent =
+        "Modifier le produit";
+
+    document.getElementById("btn-enregistrer").textContent =
+        "Enregistrer les modifications";
+
+    document.getElementById("message-modal").textContent = "";
+
+    modalProduit.show();
+}
+
+// =====================================
+// ENREGISTRER LE PRODUIT
+// =====================================
+
+document.getElementById("form-produit").addEventListener(
+    "submit",
+    async evenement => {
+
+        evenement.preventDefault();
+
+        const id = document.getElementById("produit-id").value;
+
+        const produit = {
+            nom: document.getElementById("nom").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            image: document.getElementById("image").value.trim(),
+            prix: Number(document.getElementById("prix").value),
+            stock: Number(document.getElementById("stock").value)
+        };
+
+        const message = document.getElementById("message-modal");
+        const bouton = document.getElementById("btn-enregistrer");
+
+        bouton.disabled = true;
+
+        try {
+            const reponse = await fetch(
+                id
+                    ? `/api/vendeur/produits/${id}`
+                    : "/api/vendeur/produits",
+                {
+                    method: id ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(produit)
+                }
+            );
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok) {
+                throw new Error(
+                    resultat.message || "Erreur lors de l'enregistrement."
+                );
+            }
+
+            message.className = "text-success small";
+            message.textContent =
+                resultat.message || "Produit enregistré avec succès.";
+
+            await chargerProduits();
+
+            setTimeout(() => modalProduit.hide(), 700);
+
+        } catch (erreur) {
+
+            message.className = "text-danger small";
+            message.textContent = erreur.message;
+
+        } finally {
+            bouton.disabled = false;
+        }
+    }
+);
+
+// =====================================
+// SUPPRIMER UN PRODUIT
+// =====================================
+
+async function supprimerProduit(id) {
+
+    if (!confirm("Voulez-vous vraiment supprimer ce produit ?")) {
+        return;
+    }
+
+    try {
+        const reponse = await fetch(
+            `/api/vendeur/produits/${id}`,
+            { method: "DELETE" }
+        );
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(
+                resultat.message || "Impossible de supprimer ce produit."
+            );
+        }
+
+        const message = document.getElementById("message");
+
+        message.innerHTML = "";
+
+        const alerte = document.createElement("div");
+        alerte.className = "alert alert-success";
+        alerte.textContent = resultat.message || "Produit supprimé.";
+
+        message.appendChild(alerte);
+
+        await chargerProduits();
+
+    } catch (erreur) {
+        alert(erreur.message);
+    }
+}
+
+// =====================================
+// RECHERCHE DES COMMANDES
+// =====================================
+
+document.getElementById("recherche-commandes").addEventListener(
+    "input",
+    () => {
+        clearTimeout(timerRechercheCommandes);
+
+        timerRechercheCommandes = setTimeout(() => {
+            chargerCommandes();
+        }, 300);
+    }
+);
+
+// =====================================
+// DECONNEXION
+// =====================================
+
+document.getElementById("btn-deconnexion").addEventListener(
+    "click",
+    async () => {
+
+        try {
+            await fetch("/api/deconnexion", {
+                method: "POST"
+            });
+
+            window.location.href = "/connexion-vendeur.html";
+
+        } catch (erreur) {
+            console.error(erreur);
+            alert("Erreur lors de la déconnexion.");
+        }
+    }
+);
+
+
+// =====================================
+// ANIMATIONS INTERACTIVES NAYORA
+// =====================================
+
+function initialiserAnimations() {
+
+    // Effet 3D qui suit la souris
+    const cartes = document.querySelectorAll(
+        ".stat-card, .content-card"
+    );
+
+    cartes.forEach(carte => {
+
+        if (carte.dataset.animationActive === "true") return;
+
+        carte.dataset.animationActive = "true";
+
+        carte.addEventListener("pointermove", evenement => {
+
+            if (evenement.pointerType !== "mouse") return;
+
+            const rectangle = carte.getBoundingClientRect();
+
+            const positionX =
+                (evenement.clientX - rectangle.left) / rectangle.width;
+
+            const positionY =
+                (evenement.clientY - rectangle.top) / rectangle.height;
+
+            const rotationY = (positionX - 0.5) * 7;
+            const rotationX = (0.5 - positionY) * 7;
+
+            carte.style.transform =
+                `perspective(1000px) rotateX(${rotationX}deg) rotateY(${rotationY}deg) translateY(-4px)`;
+        });
+
+        carte.addEventListener("pointerleave", () => {
+            carte.style.transform =
+                "perspective(1000px) rotateX(0) rotateY(0) translateY(0)";
+        });
+    });
+
+    // Apparition progressive des lignes
+    document.querySelectorAll(
+        "#table-produits tr, #table-commandes tr"
+    ).forEach((ligne, index) => {
+
+        ligne.classList.remove("ligne-animee");
+
+        ligne.style.animationDelay = `${index * 55}ms`;
+
+        void ligne.offsetWidth;
+
+        ligne.classList.add("ligne-animee");
+    });
+}
+
+
+// =====================================
+// INITIALISATION
+// =====================================
+
+
+
+async function initialiser() {
+
+    const sessionValide = await verifierSession();
+
+    if (!sessionValide) return;
+
+    await chargerProduits();
+    await chargerStatistiques();
+    await chargerCommandesDashboard();
+
+    // Demander l'autorisation des notifications
+    if ("Notification" in window &&
+        Notification.permission === "default") {
+        Notification.requestPermission();
+    }
+
+    // Vérifier les nouvelles commandes toutes les 5 secondes
+    setInterval(async () => {
+        await chargerCommandesDashboard();
+    }, 5000);
+
+    initialiserAnimations();
+}
+
+initialiser();
+
+</script>
+
+</body>
+</html>

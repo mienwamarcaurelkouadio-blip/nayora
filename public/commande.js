@@ -144,16 +144,20 @@ formulaire.addEventListener("submit", async function(event) {
     const paiement = document.getElementById("mode-paiement").value;
 
     const donneesCommande = {
-        nom,
-        telephone,
-        modeReception: mode,
-        adresse,
-        modePaiement: paiement,
-        produits: panier.map(produit => ({
-            id: produit.id,
-            quantite: produit.quantite
-        }))
-    };
+    nom,
+    telephone,
+    modeReception: mode,
+    adresse,
+    modePaiement: paiement,
+
+    photoPersonnaliseeUrl:
+        localStorage.getItem("photo_personnalisee") || null,
+
+    produits: panier.map(produit => ({
+        id: produit.id,
+        quantite: produit.quantite
+    }))
+};
 
     try {
 
@@ -179,7 +183,8 @@ formulaire.addEventListener("submit", async function(event) {
 
 
 
-        localStorage.removeItem("panier");
+      localStorage.removeItem("panier");
+localStorage.removeItem("boutique_panier");
 
 alert(
     "Commande enregistrée avec succès !\n\n" +
@@ -187,7 +192,8 @@ alert(
     "\n\nVous allez être redirigé vers le suivi de votre commande."
 );
 
-window.location.href = "suivi-commande.html";
+window.location.href =
+    `suivi-commande.html?commandeId=${resultat.commandeId}`;
 
 
     } catch (erreur) {

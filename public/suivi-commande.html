@@ -4,139 +4,250 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suivre ma commande - THE SNACK SPOT</title>
+    <title>Suivre ma commande - NAYORA</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
- <style>
+    <style>
+        :root {
+            --primaire: #7543a5;
+            --primaire-fonce: #59317f;
+            --fond: #f7f4fa;
+        }
 
-body {
-    background: #fff8f1;
-    font-family: 'Segoe UI', sans-serif;
-    color: #3d342e;
-}
+        body {
+            background: var(--fond);
+            font-family: 'Segoe UI', sans-serif;
+            color: #30283a;
+            min-height: 100vh;
+        }
 
-.suivi-card {
-    max-width: 500px;
-    margin: 80px auto;
-    padding: 30px;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 5px 25px rgba(80,50,20,.08);
-}
+        .navbar-nayora {
+            background: white;
+            padding: 18px 0;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+        }
 
-.btn-orange {
-    background: #e8792e;
-    color: white;
-    border: none;
-}
+        .logo-nayora {
+            color: var(--primaire);
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
 
-.btn-orange:hover {
-    background: #cf641f;
-    color: white;
-}
+        .suivi-card {
+            max-width: 520px;
+            margin: 65px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(70,40,100,.08);
+        }
 
-/* Barre de progression */
+        .icone-suivi {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #f0e8f8;
+            font-size: 30px;
+        }
 
-.suivi-progression {
-    display: flex;
-    justify-content: space-between;
-    position: relative;
-    margin: 35px 5px 20px;
-}
+        .btn-nayora {
+            background: var(--primaire);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 9px;
+        }
 
-.suivi-progression::before {
-    content: "";
-    position: absolute;
-    top: 12px;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: #ddd;
-    z-index: 0;
-}
+        .btn-nayora:hover {
+            background: var(--primaire-fonce);
+            color: white;
+        }
 
-.etape-suivi {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    font-size: 12px;
-    color: #888;
-    width: 25%;
-}
+        .form-control {
+            padding: 11px;
+            border-radius: 9px;
+        }
 
-.cercle-suivi {
-    width: 25px;
-    height: 25px;
-    border-radius: 50%;
-    background: #ddd;
-    margin: 0 auto 8px;
-}
+        .form-control:focus {
+            border-color: var(--primaire);
+            box-shadow: 0 0 0 .2rem rgba(117,67,165,.15);
+        }
 
-.etape-suivi.active {
-    color: #198754;
-    font-weight: bold;
-}
+        .suivi-progression {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 35px 5px 20px;
+        }
 
-.etape-suivi.active .cercle-suivi {
-    background: #198754;
-}
+        .suivi-progression::before {
+            content: "";
+            position: absolute;
+            top: 12px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: #e5deeb;
+            z-index: 0;
+        }
 
-.etape-suivi.terminee .cercle-suivi {
-    background: #198754;
-}
+        .etape-suivi {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            width: 25%;
+        }
 
- </style>   
+        .cercle-suivi {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #ddd;
+            margin: 0 auto 8px;
+            border: 3px solid white;
+        }
 
+        .etape-suivi.active {
+            color: var(--primaire);
+            font-weight: bold;
+        }
+
+        .etape-suivi.active .cercle-suivi,
+        .etape-suivi.terminee .cercle-suivi {
+            background: var(--primaire);
+        }
+
+        .infos-commande {
+            background: #faf7fc;
+            border: 1px solid #eee5f5;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .suivi-card {
+                margin: 35px 12px;
+                padding: 24px 18px;
+            }
+
+            .etape-suivi {
+                font-size: 10px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
+    <nav class="navbar-nayora">
+        <div class="container">
+            <a href="index.html" class="logo-nayora">NAYORA</a>
+            <a href="index.html" class="btn btn-sm btn-outline-secondary float-end">
+                Retour à l'accueil
+            </a>
+        </div>
+    </nav>
+
     <div class="container">
         <div class="suivi-card">
 
-            <h2 class="text-center mb-3">🥞 THE SNACK SPOT</h2>
+            <div class="icone-suivi">📦</div>
 
-            <h4 class="text-center mb-4">Suivre ma commande</h4>
+            <h2 class="text-center fw-bold mb-2">Suivre ma commande</h2>
+            <p class="text-center text-muted mb-4">
+                Retrouvez les informations et l'évolution de votre commande.
+            </p>
 
             <form id="form-suivi">
 
                 <div class="mb-3">
-                    <label class="form-label">Numéro de commande</label>
+                    <label class="form-label fw-semibold">Numéro de commande</label>
                     <input type="number" id="numero-commande"
                         class="form-control"
-                        placeholder="Exemple : 15"
+                        placeholder="Exemple : 510010"
                         required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Numéro de téléphone</label>
+                    <label class="form-label fw-semibold">Numéro de téléphone</label>
                     <input type="tel" id="telephone-client"
                         class="form-control"
                         placeholder="Votre numéro de téléphone"
                         required>
                 </div>
 
-                <button type="submit" class="btn btn-orange w-100">
+                <button type="submit" class="btn btn-nayora w-100">
                     Suivre ma commande
                 </button>
 
             </form>
 
-            <div id="resultat-suivi"></div>
 
-<div id="progression-commande"></div>
-<div id="message-statut" class="alert mt-3"></div>
+<div class="text-center mt-3">
+    <a href="#" id="lien-commandes-oubliees"
+       style="color:#7543a5; font-weight:600; text-decoration:none;">
+        Vous avez oublié votre numéro de commande ?
+    </a>
+</div>
+
+<div id="recuperation-commandes" class="mt-4" style="display:none;">
+
+    <h5 class="fw-bold mb-3">Retrouver mes commandes</h5>
+
+    <form id="form-recuperation">
+
+        <div class="mb-3">
+            <label class="form-label">Votre numéro de téléphone</label>
+            <input type="tel" id="telephone-recuperation"
+                   class="form-control"
+                   placeholder="Votre numéro de téléphone"
+                   required>
+        </div>
+
+        <button type="submit" class="btn btn-nayora w-100">
+            Retrouver mes commandes
+        </button>
+
+    </form>
+
+    <div id="liste-commandes-retrouvees" class="mt-3"></div>
+
+</div>
+
+
+            <div id="resultat-suivi"></div>
+            <div id="progression-commande"></div>
+            <div id="message-statut" class="alert mt-3" style="display:none"></div>
+
         </div>
     </div>
 
+    <footer>
+        © 2026 NAYORA — Tous droits réservés.
+    </footer>
 
 <script>
     let intervalleSuivi = null;
 
-    // Afficher la barre de progression
     function afficherProgression(statut) {
-
         const progression = document.getElementById("progression-commande");
 
         const etapes = [
@@ -151,9 +262,7 @@ body {
         progression.innerHTML = `
             <div class="suivi-progression">
                 ${etapes.map((etape, index) => `
-                    <div class="etape-suivi ${
-                        index <= indexActuel ? "active" : ""
-                    }">
+                    <div class="etape-suivi ${index <= indexActuel ? "active" : ""}">
                         <div class="cercle-suivi"></div>
                         ${etape}
                     </div>
@@ -162,46 +271,43 @@ body {
         `;
     }
 
+    function afficherMessageStatut(statut) {
+        const message = document.getElementById("message-statut");
 
-function afficherMessageStatut(statut) {
+        const messages = {
+            "En attente": {
+                texte: "Votre commande a bien été enregistrée. Le vendeur va bientôt la prendre en charge.",
+                couleur: "alert-warning"
+            },
+            "En préparation": {
+                texte: "Bonne nouvelle ! Le vendeur prépare actuellement votre commande.",
+                couleur: "alert-info"
+            },
+            "Prête": {
+                texte: "Votre commande est prête ! Contactez le vendeur pour organiser le retrait ou la livraison.",
+                couleur: "alert-success"
+            },
+            "Livrée": {
+                texte: "Votre commande a été livrée. Merci d'avoir choisi NAYORA !",
+                couleur: "alert-success"
+            },
+            "Annulée": {
+                texte: "Cette commande a été annulée. Pour plus d'informations, contactez le vendeur.",
+                couleur: "alert-danger"
+            }
+        };
 
-    const message = document.getElementById("message-statut");
+        const resultat = messages[statut];
 
-    const messages = {
-        "En attente": {
-            texte: "Votre commande a bien été enregistrée. Nous allons bientôt la préparer.",
-            couleur: "alert-warning"
-        },
+        message.style.display = "block";
+        message.className = "alert mt-3 " + (resultat ? resultat.couleur : "alert-secondary");
+        message.textContent = resultat ? resultat.texte : "Statut actuel : " + statut;
+    }
 
-        "En préparation": {
-            texte: "Bonne nouvelle ! Votre commande est en cours de préparation.",
-            couleur: "alert-info"
-        },
-
-        "Prête": {
-    texte: "Votre commande est prête ! Vous pouvez venir la récupérer à l'entrée principale de Graduate School of Management (GSM), Palmeraie, Abidjan.",
-    couleur: "alert-success"
-},
-
-        "Livrée": {
-            texte: "Votre commande a été livrée. Merci pour votre confiance !",
-            couleur: "alert-success"
-        }
-    };
-
-    const resultat = messages[statut];
-
-    message.className = "alert mt-3 " + (resultat ? resultat.couleur : "alert-secondary");
-    message.textContent = resultat ? resultat.texte : "Statut actuel : " + statut;
-}
-
-    // Rechercher une commande
     async function rechercherCommande(numeroCommande, telephone) {
-
         const resultat = document.getElementById("resultat-suivi");
 
         try {
-
             const reponse = await fetch("/api/suivi-commande", {
                 method: "POST",
                 headers: {
@@ -216,40 +322,45 @@ function afficherMessageStatut(statut) {
             const commande = await reponse.json();
 
             if (!reponse.ok) {
-                throw new Error(commande.message);
+                throw new Error(commande.message || "Impossible de retrouver cette commande.");
             }
 
             resultat.innerHTML = "";
 
+            const infos = document.createElement("div");
+            infos.className = "infos-commande";
+
             const titre = document.createElement("h5");
+            titre.className = "fw-bold";
             titre.textContent = "Commande #" + commande.id;
 
             const client = document.createElement("p");
+            client.className = "mb-2";
             client.textContent = "Client : " + commande.nom_client;
 
             const statut = document.createElement("p");
+            statut.className = "mb-2";
             statut.textContent = "Statut : " + commande.statut;
 
             const total = document.createElement("p");
+            total.className = "mb-0 fw-bold";
             total.textContent = "Total : " +
                 Number(commande.total).toLocaleString("fr-FR") + " FCFA";
 
-            resultat.append(titre, client, statut, total);
+            infos.append(titre, client, statut, total);
+            resultat.appendChild(infos);
 
-            // Actualiser la barre de progression
             afficherProgression(commande.statut);
-afficherMessageStatut(commande.statut);
-        } catch (erreur) {
+            afficherMessageStatut(commande.statut);
 
+        } catch (erreur) {
             resultat.textContent = erreur.message;
             document.getElementById("progression-commande").innerHTML = "";
-
+            document.getElementById("message-statut").style.display = "none";
         }
     }
 
-    // Soumission du formulaire
     document.getElementById("form-suivi").addEventListener("submit", async (e) => {
-
         e.preventDefault();
 
         const numeroCommande = document.getElementById("numero-commande").value;
@@ -260,6 +371,7 @@ afficherMessageStatut(commande.statut);
 
         if (intervalleSuivi) {
             clearInterval(intervalleSuivi);
+            intervalleSuivi = null;
         }
 
         await rechercherCommande(numeroCommande, telephone);
@@ -267,8 +379,101 @@ afficherMessageStatut(commande.statut);
         intervalleSuivi = setInterval(() => {
             rechercherCommande(numeroCommande, telephone);
         }, 5000);
-
     });
+
+    const parametresURL = new URLSearchParams(window.location.search);
+    const numeroAutomatique = parametresURL.get("commandeId");
+
+    if (numeroAutomatique) {
+        document.getElementById("numero-commande").value = numeroAutomatique;
+    }
+
+
+// Afficher le formulaire de récupération
+document.getElementById("lien-commandes-oubliees")
+    .addEventListener("click", (e) => {
+        e.preventDefault();
+
+        const bloc = document.getElementById("recuperation-commandes");
+
+        bloc.style.display =
+            bloc.style.display === "none" ? "block" : "none";
+    });
+
+
+// Rechercher les commandes avec le téléphone
+document.getElementById("form-recuperation")
+    .addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const telephone = document
+            .getElementById("telephone-recuperation")
+            .value.trim();
+
+        const liste = document.getElementById("liste-commandes-retrouvees");
+
+        liste.textContent = "Recherche de vos commandes...";
+
+        try {
+
+            const reponse = await fetch("/api/mes-commandes", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ telephone })
+            });
+
+            const commandes = await reponse.json();
+
+            if (!reponse.ok) {
+                throw new Error(commandes.message);
+            }
+
+            liste.innerHTML = "";
+
+            commandes.forEach(commande => {
+
+                const carte = document.createElement("div");
+                carte.className = "border rounded p-3 mb-2";
+
+                const titre = document.createElement("strong");
+                titre.textContent = "Commande #" + commande.id;
+
+                const statut = document.createElement("p");
+                statut.className = "mb-1";
+                statut.textContent = "Statut : " + commande.statut;
+
+                const total = document.createElement("p");
+                total.className = "mb-2";
+                total.textContent =
+                    "Total : " + Number(commande.total).toLocaleString("fr-FR") + " FCFA";
+
+                const bouton = document.createElement("button");
+                bouton.className = "btn btn-sm btn-nayora";
+                bouton.textContent = "Suivre cette commande";
+
+                bouton.addEventListener("click", () => {
+
+                    document.getElementById("numero-commande").value = commande.id;
+                    document.getElementById("telephone-client").value = telephone;
+
+                    document.getElementById("form-suivi").requestSubmit();
+
+                    document.getElementById("recuperation-commandes").style.display = "none";
+                });
+
+                carte.append(titre, statut, total, bouton);
+                liste.appendChild(carte);
+
+            });
+
+        } catch (erreur) {
+            liste.textContent = erreur.message;
+        }
+    });
+
 </script>
 
 </body>

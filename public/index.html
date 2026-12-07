@@ -1,382 +1,222 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAYORA | Découvrez nos boutiques</title>
 
-    <title>THE SNACK SPOT | Nos délicieuses crêpes</title>
-
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- CSS personnel -->
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --violet: #7543a5;
+            --violet-dark: #513078;
+            --fond: #f8f7fb;
+        }
+
+        body {
+            background: var(--fond);
+            color: #292333;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: white;
+        }
+
+        .navbar-brand {
+            color: var(--violet);
+            font-size: 25px;
+            letter-spacing: 1px;
+        }
+
+        .hero {
+            padding: 85px 0;
+            background: linear-gradient(120deg, #f0e7fa, #fff);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: var(--violet);
+        }
+
+        .hero p {
+            color: #716b78;
+            font-size: 17px;
+            max-width: 550px;
+        }
+
+        .boutique-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            height: 100%;
+            box-shadow: 0 5px 20px rgba(0,0,0,.05);
+            transition: .3s;
+        }
+
+        .boutique-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 12px 28px rgba(0,0,0,.10);
+        }
+
+        .boutique-logo {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .boutique-content {
+            padding: 22px;
+        }
+
+        .btn-nayora {
+            background: var(--violet);
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-nayora:hover {
+            background: var(--violet-dark);
+            color: white;
+        }
+
+        footer {
+            background: #241b30;
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- NAVIGATION -->
-    <header>
-        <nav class="navbar navbar-expand-lg bg-white shadow-sm">
-            <div class="container">
+<nav class="navbar navbar-expand-lg shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">NAYORA.</a>
 
-                <a class="navbar-brand fw-bold" href="index.html">
-                     <span>MOODIES</span> 
-                </a>
+        <div class="ms-auto">
+            <a href="panier.html" class="nav-link">🛒 Mon panier</a>
+        </div>
+    </div>
+</nav>
 
-                <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuNavigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+<section class="hero">
+    <div class="container">
+        <h1>Découvrez un monde de <span>boutiques.</span></h1>
 
-                <div class="collapse navbar-collapse" id="menuNavigation">
+        <p class="mt-3">
+            Retrouvez vos boutiques préférées, découvrez de nouveaux produits
+            et faites vos achats en toute simplicité sur NAYORA.
+        </p>
 
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <a href="#boutiques" class="btn-nayora mt-3">
+            Découvrir les boutiques →
+        </a>
+    </div>
+</section>
 
-                        <li class="nav-item">
-                            <a class="nav-link active" href="index.html">Accueil</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#menu">Nos crêpes</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#parole">Parole du jour</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#contact">Contact</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="#menu" class="btn btn-dark">
-                                Commander
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link panier-link" href="panier.html">
-                                🛒 Mon panier
-                            </a>
-                        </li>
-
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-
-    <!-- CONTENU PRINCIPAL -->
-    <main>
-
-        <!-- HERO -->
-        <section class="hero">
-            <div class="container">
-                <div class="row align-items-center">
-
-                    <div class="col-lg-6 hero-content">
-
-                        <span class="hero-badge">
-                            ✨ LE PLAISIR À CHAQUE BOUCHÉE
-                        </span>
-
-                        <h1>
-                            Une envie de crêpes ?
-                            <span>On s'occupe de tout !</span>
-                        </h1>
-
-                        <p>
-                            Découvrez nos délicieuses crêpes préparées
-                            avec amour. Nature, chocolat ou poulet,
-                            il y en a pour toutes les envies !
-                        </p>
-
-                        <a href="#menu" class="btn-hero">
-                            Découvrir nos crêpes
-                            <span>→</span>
-                        </a>
-
-                        <div class="hero-info">
-                            <span>🥞 Fraîcheur</span>
-                            <span>❤️ Gourmandise</span>
-                            <span>✨ Qualité</span>
-                        </div>
-
-                    </div>
-
-                    <div class="col-lg-6 hero-image-container">
-                        <div class="hero-image-wrapper">
-                            <img
-                                src="crepes au chocolat 2.jpg"
-                                alt="Délicieuse crêpe au chocolat"
-                                class="hero-image">
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-
-        <!-- NOS CREPES -->
-        <section id="menu" class="py-5">
-            <div class="container">
-
-                <div class="section-heading text-center mb-5">
-                    <p class="section-label">NOTRE MENU</p>
-
-                    <h2>Découvrez nos crêpes</h2>
-
-                    <p>
-                        Des saveurs délicieuses pour satisfaire
-                        toutes vos envies !
-                    </p>
-                </div>
-
-                <!-- PRODUITS CHARGÉS DEPUIS MYSQL -->
-                <div class="row g-4" id="liste-produits">
-
-                    <div class="col-12 text-center">
-                        <p>Chargement de nos délicieuses crêpes...</p>
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-
-        <!-- PAROLE DU JOUR -->
-        <section id="parole" class="py-5">
-            <div class="container">
-
-                <div class="verset-card text-center">
-
-                    <div class="verset-icon">📖</div>
-
-                    <p class="section-label">UN MOMENT D'INSPIRATION</p>
-
-                    <h2>La parole du jour</h2>
-
-                    <p class="verset-description">
-                        Une parole pour nourrir ton cœur et fortifier ta foi.
-                    </p>
-
-                    <div id="verset" aria-live="polite">
-                        Clique sur le bouton pour recevoir un verset.
-                    </div>
-
-                    <div id="reference"></div>
-
-                    <div id="copyright"></div>
-
-                    <button id="bouton" onclick="genererVerset()">
-                        Recevoir un verset ✨
-                    </button>
-
-                </div>
-
-            </div>
-        </section>
-
-
-<!-- SECTION CITATION -->
-<section id="citation" class="py-5">
+<section id="boutiques" class="py-5">
     <div class="container">
 
-        <div class="verset-card text-center">
-
-            <div class="verset-icon">💡</div>
-
-            <p class="section-label">UNE PENSÉE POUR LA JOURNÉE</p>
-
-            <h2>Une citation inspirante</h2>
-
-            <p id="citation-texte" aria-live="polite">
-                Clique sur le bouton pour découvrir une citation.
+        <div class="mb-5 text-center">
+            <h2 class="fw-bold">Nos boutiques</h2>
+            <p class="text-muted">
+                Découvrez les boutiques présentes sur NAYORA.
             </p>
+        </div>
 
-            <div id="citation-auteur"></div>
-
-            <button id="citation-bouton" onclick="getCitation()">
-                Découvrir une citation ✨
-            </button>
-
+        <div class="row g-4" id="liste-boutiques">
+            <div class="col-12 text-center">
+                Chargement des boutiques...
+            </div>
         </div>
 
     </div>
 </section>
 
+<footer class="text-white text-center py-4">
+    <h5 class="fw-bold">NAYORA.</h5>
+    <p class="mb-0">© 2026 NAYORA - Tous droits réservés.</p>
+</footer>
 
-
-        <!-- CONTACT -->
-        <section id="contact" class="py-5">
-            <div class="container text-center">
-
-                <p class="section-label">NOUS CONTACTER</p>
-
-                <h2>Une envie de crêpes ?</h2>
-
-                <p>
-                    Faites-vous plaisir et contactez-nous
-                    pour passer votre commande !
-                </p>
-
-                <a href="#" class="btn btn-success">
-                    Nous contacter sur WhatsApp
-                </a>
-
-            </div>
-        </section>
-
-    </main>
-
-
-    <!-- FOOTER -->
-    <footer class="text-white text-center py-4">
-
-        <h5>THE SNACK SPOT.</h5>
-
-        <p class="mb-0">
-            © 2026 THE SNACK SPOT - Tous droits réservés.
-        </p>
-
-    </footer>
-
-
-    <!-- BOOTSTRAP JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- SCRIPT DES PRODUITS ET DU PANIER -->
-    <script src="script.js"></script>
-
-
-    <!-- API BIBLIQUE -->
-    <script>
-
-        const references = [
-            "psalms/23/1",
-            "psalms/27/1",
-            "psalms/46/1",
-            "proverbs/3/5",
-            "proverbs/3/6",
-            "john/3/16",
-            "matthew/6/33",
-            "philippians/4/13",
-            "isaiah/41/10",
-            "romans/8/28",
-            "joshua/1/9",
-            "jeremiah/29/11",
-            "matthew/11/28",
-            "romans/12/2"
-        ];
-
-        async function genererVerset() {
-
-            const bouton = document.getElementById("bouton");
-            const affichage = document.getElementById("verset");
-            const reference = document.getElementById("reference");
-            const copyright = document.getElementById("copyright");
-
-            try {
-
-                bouton.disabled = true;
-                bouton.textContent = "Chargement...";
-
-                affichage.textContent = "Recherche d'un verset...";
-                reference.textContent = "";
-                copyright.textContent = "";
-
-                const index = Math.floor(
-                    Math.random() * references.length
-                );
-
-                const choix = references[index];
-
-                const reponse = await fetch(
-                    `https://api.midvash.com/v1/lsg/${choix}`
-                );
-
-                if (!reponse.ok) {
-                    throw new Error("Erreur API");
-                }
-
-                const resultat = await reponse.json();
-
-                affichage.textContent = resultat.data.text;
-
-                reference.textContent =
-                    resultat.meta.reference;
-
-                copyright.textContent =
-                    resultat.meta.copyright;
-
-            } catch (erreur) {
-
-                affichage.textContent =
-                    "Impossible de récupérer le verset. Réessaie plus tard.";
-
-                console.error(erreur);
-
-            } finally {
-
-                bouton.disabled = false;
-                bouton.textContent = "Recevoir un autre verset ✨";
-
-            }
-
-        }
-
-
-async function getCitation() {
-
-    const citation = document.getElementById("citation-texte");
-    const auteur = document.getElementById("citation-auteur");
-    const bouton = document.getElementById("citation-bouton");
+<script>
+async function chargerBoutiques() {
+    const liste = document.getElementById("liste-boutiques");
 
     try {
-
-        bouton.disabled = true;
-        bouton.textContent = "Chargement...";
-
-        citation.textContent = "Recherche d'une citation...";
-        auteur.textContent = "";
-
-        const reponse = await fetch(
-            "https://dummyjson.com/quotes/random"
-        );
+        const reponse = await fetch("/api/boutiques", {
+            cache: "no-store"
+        });
 
         if (!reponse.ok) {
-            throw new Error("Erreur API");
+            throw new Error("Impossible de récupérer les boutiques.");
         }
 
-        const data = await reponse.json();
+        const boutiques = await reponse.json();
 
-        citation.textContent = `"${data.quote}"`;
-        auteur.textContent = "— " + data.author;
+        if (!Array.isArray(boutiques) || boutiques.length === 0) {
+            liste.innerHTML = `
+                <div class="col-12 text-center">
+                    Aucune boutique disponible pour le moment.
+                </div>
+            `;
+            return;
+        }
+
+        liste.innerHTML = boutiques.map(boutique => {
+            const nom = boutique.nom || "Boutique";
+            const logo = boutique.logo || "https://placehold.co/600x400?text=Boutique";
+            const description = boutique.description || "Découvrez les produits de cette boutique.";
+
+            const destination = Number(boutique.id) === 2
+    ? "moodies.html?id=2"
+    : `boutique.html?id=${encodeURIComponent(boutique.id)}`;
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <article class="boutique-card">
+                        <img
+                            src="${logo}"
+                            alt="${nom}"
+                            class="boutique-logo"
+                            onerror="this.src='https://placehold.co/600x400?text=Boutique'"
+                        >
+
+                        <div class="boutique-content">
+                            <h4 class="fw-bold">${nom}</h4>
+                            <p class="text-muted">${description}</p>
+
+                            <a href="${destination}" class="btn-nayora">
+                                Visiter la boutique →
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            `;
+        }).join("");
 
     } catch (erreur) {
-
-        citation.textContent =
-            "Impossible de récupérer une citation. Réessaie.";
-
         console.error(erreur);
 
-    } finally {
-
-        bouton.disabled = false;
-        bouton.textContent = "Découvrir une autre citation ✨";
-
+        liste.innerHTML = `
+            <div class="col-12 text-center text-danger">
+                Impossible de charger les boutiques.
+                Vérifiez que le serveur est démarré.
+            </div>
+        `;
     }
 }
 
-
-    </script>
+chargerBoutiques();
+</script>
 
 </body>
 </html>

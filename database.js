@@ -11,9 +11,10 @@ const options = utiliserTiDB
         password: process.env.TIDB_PASSWORD,
         database: process.env.TIDB_DATABASE,
         port: Number(process.env.TIDB_PORT),
-        ssl: process.env.TIDB_ENABLE_SSL === "true"
-            ? { minVersion: "TLSv1.2" }
-            : undefined
+        ssl: {
+            minVersion: "TLSv1.2",
+            rejectUnauthorized: true
+        }
     }
     : {
         host: process.env.DB_HOST,
@@ -29,12 +30,17 @@ const connexion = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
     enableKeepAlive: true,
-    keepAliveInitialDelay: 0
+    keepAliveInitialDelay: 0,
+    connectTimeout: 20000
 });
 
 connexion.getConnection((erreur, connection) => {
     if (erreur) {
-        console.error("Erreur de connexion à la base de données :", erreur.message);
+        console.error(
+            "Erreur de connexion à la base de données :",
+            erreur.code,
+            erreur.message
+        );
         return;
     }
 

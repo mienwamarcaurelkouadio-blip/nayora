@@ -1,0 +1,876 @@
+
+
+
+
+/* =========================================
+   1. CONFIGURATION GENERALE
+========================================= */
+
+:root {
+    --couleur-principale: #F4A340;
+    --couleur-foncee: #3B2418;
+    --couleur-claire: #FFF9F0;
+    --couleur-texte: #33251E;
+    --couleur-blanche: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: var(--couleur-claire);
+    color: var(--couleur-texte);
+    overflow-x: hidden;
+}
+
+section {
+    scroll-margin-top: 85px;
+}
+
+
+/* =========================================
+   2. NAVIGATION
+========================================= */
+
+.navbar {
+    background: white;
+    padding: 18px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: 0.3s;
+}
+
+.navbar-brand {
+    color: var(--couleur-foncee);
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.navbar-brand span {
+    color: var(--couleur-principale);
+}
+
+.navbar-nav .nav-link {
+    color: var(--couleur-texte);
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: var(--couleur-principale);
+}
+
+.navbar .btn-dark {
+    background: var(--couleur-foncee);
+    border: none;
+    padding: 11px 24px;
+    border-radius: 30px;
+    transition: 0.3s;
+}
+
+.navbar .btn-dark:hover {
+    background: var(--couleur-principale);
+    color: var(--couleur-foncee);
+    transform: translateY(-3px);
+}
+
+.panier-link {
+    white-space: nowrap;
+}
+
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
+
+/* =========================================
+   3. SECTION HERO
+========================================= */
+
+.hero {
+    background: linear-gradient(135deg, #FFF9F0, #FCEBD8);
+    padding: 100px 0;
+    overflow: hidden;
+}
+
+.hero-content {
+    padding: 25px;
+    animation: apparitionGauche 1s ease;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: #FCE2BD;
+    color: var(--couleur-foncee);
+    padding: 11px 19px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 900;
+    color: var(--couleur-foncee);
+    line-height: 1.15;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--couleur-principale);
+}
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #6B625C;
+    max-width: 500px;
+    margin-bottom: 30px;
+}
+
+.btn-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--couleur-foncee);
+    color: white;
+    padding: 16px 27px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-hero:hover {
+    background: var(--couleur-principale);
+    color: var(--couleur-foncee);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(59, 36, 24, 0.15);
+}
+
+.hero-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 35px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--couleur-foncee);
+}
+
+.hero-image-container {
+    animation: apparitionDroite 1s ease;
+}
+
+.hero-image-wrapper {
+    padding: 12px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 30px;
+    transform: rotate(2deg);
+    box-shadow: 0 15px 40px rgba(59,36,24,0.12);
+}
+
+.hero-image {
+    display: block;
+    width: 100%;
+    height: 390px;
+    object-fit: cover;
+    border-radius: 23px;
+    animation: flottement 4s ease-in-out infinite;
+}
+
+
+/* =========================================
+   4. TITRES DES SECTIONS
+========================================= */
+
+#menu {
+    padding-top: 90px !important;
+    padding-bottom: 90px !important;
+}
+
+.section-heading h2,
+#contact h2 {
+    color: var(--couleur-foncee);
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+}
+
+.section-heading p:not(.section-label),
+#contact p:not(.section-label) {
+    color: #777;
+}
+
+.section-label {
+    color: var(--couleur-principale);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   5. CARTES DES PRODUITS
+========================================= */
+
+#menu .card {
+    height: 100%;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 5px 20px rgba(59,36,24,0.08);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    animation: apparitionBas 0.8s ease both;
+}
+
+#menu .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 35px rgba(59,36,24,0.16);
+}
+
+#menu .card img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+#menu .card:hover img {
+    transform: scale(1.07);
+}
+
+#menu .card-body {
+    padding: 25px;
+}
+
+#menu .card-title {
+    color: var(--couleur-foncee);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+#menu .card-text {
+    color: #777;
+    line-height: 1.6;
+}
+
+#menu .card-body .fw-bold {
+    color: var(--couleur-principale);
+    font-size: 21px;
+}
+
+#menu .card .btn {
+    background: var(--couleur-foncee);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 11px 20px;
+    transition: 0.3s;
+}
+
+#menu .card .btn:hover {
+    background: var(--couleur-principale);
+    color: var(--couleur-foncee);
+    transform: scale(1.04);
+}
+
+
+/* =========================================
+   6. PAROLE DU JOUR
+========================================= */
+
+#parole {
+    background: linear-gradient(135deg, #FCEBD8, #FFF9F0);
+}
+
+.verset-card {
+    max-width: 750px;
+    margin: auto;
+    padding: 45px 35px;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 10px 35px rgba(59,36,24,0.08);
+}
+
+.verset-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.verset-card h2 {
+    color: var(--couleur-foncee);
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.verset-description {
+    color: #777;
+    margin: 15px 0 25px;
+}
+
+#verset {
+    font-size: 21px;
+    line-height: 1.8;
+    color: var(--couleur-texte);
+    font-style: italic;
+    margin: 30px 0 15px;
+}
+
+#reference {
+    color: var(--couleur-principale);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+#copyright {
+    font-size: 12px;
+    color: #999;
+}
+
+#bouton {
+    background: var(--couleur-foncee);
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 30px;
+    font-weight: bold;
+    margin-top: 25px;
+    transition: 0.3s;
+}
+
+#bouton:hover {
+    background: var(--couleur-principale);
+    color: var(--couleur-foncee);
+    transform: translateY(-3px);
+}
+
+#bouton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   7. CONTACT
+========================================= */
+
+#contact {
+    background: #F5E9DA;
+    padding: 80px 0 !important;
+}
+
+#contact .btn-success {
+    background: #218C55;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 27px;
+    transition: 0.3s;
+}
+
+#contact .btn-success:hover {
+    background: #176C40;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+}
+
+
+/* =========================================
+   8. FOOTER
+========================================= */
+
+footer {
+    background: var(--couleur-foncee);
+    padding: 30px 0 !important;
+    font-size: 14px;
+}
+
+footer h5 {
+    color: var(--couleur-principale);
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   9. ANIMATIONS
+========================================= */
+
+@keyframes apparitionBas {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes apparitionGauche {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes apparitionDroite {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes flottement {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+
+/* =========================================
+   10. TABLETTES
+========================================= */
+
+@media (max-width: 991px) {
+
+    .hero {
+        padding: 65px 0;
+    }
+
+    .hero-content {
+        padding: 15px;
+    }
+
+    .hero-image {
+        height: 320px;
+    }
+
+    .hero-image-container {
+        margin-top: 30px;
+    }
+
+    .navbar-nav {
+        padding-top: 15px;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 10px 0;
+    }
+}
+
+
+/* =========================================
+   11. TELEPHONES
+========================================= */
+
+@media (max-width: 576px) {
+
+    .hero {
+        padding: 45px 0;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .hero-info {
+        gap: 12px;
+        font-size: 12px;
+    }
+
+    .hero-image {
+        height: 230px;
+    }
+
+    #menu {
+        padding-top: 55px !important;
+        padding-bottom: 55px !important;
+    }
+
+    .verset-card {
+        padding: 35px 20px;
+    }
+
+    .verset-card h2 {
+        font-size: 27px;
+    }
+
+    #verset {
+        font-size: 18px;
+    }
+}
+
+
+/* =========================================
+   12. ACCESSIBILITE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+#citation {
+    background: #fff;
+}
+
+#citation-texte {
+    font-size: 21px;
+    line-height: 1.8;
+    color: var(--couleur-texte);
+    font-style: italic;
+    margin: 30px 0 15px;
+}
+
+#citation-auteur {
+    color: var(--couleur-principale);
+    font-weight: 800;
+}
+
+#citation-bouton {
+    background: var(--couleur-foncee);
+    color: white;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 30px;
+    margin-top: 25px;
+}
+
+
+/* =========================================================
+   MOODIES — PACK ANIMATIONS 3D PREMIUM
+   À ajouter après le CSS existant.
+   Palette originale orange / crème / marron conservée.
+========================================================= */
+:root {
+    --moodies-orange-glow: rgba(244, 163, 64, .42);
+    --moodies-brown-shadow: rgba(59, 36, 24, .20);
+}
+
+/* Profondeur générale */
+.hero,
+#menu,
+#parole,
+#citation,
+#contact {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Hero : halos doux et profondeur */
+.hero {
+    perspective: 1400px;
+    background:
+        radial-gradient(circle at 82% 24%, rgba(244,163,64,.23), transparent 27%),
+        radial-gradient(circle at 8% 85%, rgba(255,255,255,.9), transparent 30%),
+        linear-gradient(135deg, #FFF9F0 0%, #FCEBD8 58%, #F8DDBB 100%);
+}
+
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(1px);
+}
+.hero::before {
+    width: 270px;
+    height: 270px;
+    right: -85px;
+    top: 8%;
+    background: radial-gradient(circle, rgba(244,163,64,.22), rgba(244,163,64,0) 70%);
+    animation: moodies-orbe 9s ease-in-out infinite alternate;
+}
+.hero::after {
+    width: 190px;
+    height: 190px;
+    left: -75px;
+    bottom: -55px;
+    background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,255,255,0) 72%);
+    animation: moodies-orbe 11s ease-in-out infinite alternate-reverse;
+}
+
+.hero-content { position: relative; z-index: 2; }
+.hero-badge {
+    box-shadow: 0 8px 24px rgba(244,163,64,.18), inset 0 1px 0 rgba(255,255,255,.75);
+    animation: moodies-badge 3.5s ease-in-out infinite;
+}
+.hero h1 { text-wrap: balance; }
+.hero h1 span {
+    text-shadow: 0 7px 22px rgba(244,163,64,.18);
+}
+
+/* Image principale : carte 3D pilotée par JavaScript */
+.hero-image-container {
+    position: relative;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+}
+.hero-image-wrapper {
+    position: relative;
+    z-index: 2;
+    transform-style: preserve-3d;
+    will-change: transform;
+    border: 1px solid rgba(255,255,255,.8);
+    background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,249,240,.38));
+    box-shadow: 0 30px 65px rgba(59,36,24,.16), 0 8px 22px rgba(244,163,64,.13), inset 0 1px 0 white;
+    transition: box-shadow .45s ease;
+}
+.hero-image-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 23px;
+    border: 1px solid rgba(255,255,255,.48);
+    pointer-events: none;
+    z-index: 2;
+    transform: translateZ(35px);
+}
+.hero-image-wrapper::after {
+    content: "MOODIES";
+    position: absolute;
+    right: 25px;
+    bottom: 24px;
+    z-index: 3;
+    padding: 8px 14px;
+    border-radius: 30px;
+    color: #3B2418;
+    background: rgba(255,249,240,.82);
+    border: 1px solid rgba(255,255,255,.8);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    box-shadow: 0 8px 25px rgba(59,36,24,.12);
+    transform: translateZ(55px);
+    backdrop-filter: blur(10px);
+}
+.hero-image {
+    transform: translateZ(22px);
+    box-shadow: 0 18px 35px rgba(59,36,24,.12);
+}
+.hero-image-container::before,
+.hero-image-container::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+}
+.hero-image-container::before {
+    width: 110px;
+    height: 110px;
+    top: -25px;
+    right: -18px;
+    background: radial-gradient(circle at 35% 30%, #FFE6BD, #F4A340 58%, #D77D20);
+    box-shadow: 0 18px 35px rgba(190,112,28,.25), inset -9px -12px 20px rgba(120,65,18,.16), inset 7px 8px 15px rgba(255,255,255,.75);
+    animation: moodies-boule 6s ease-in-out infinite;
+}
+.hero-image-container::after {
+    width: 55px;
+    height: 55px;
+    left: -20px;
+    bottom: 22px;
+    background: radial-gradient(circle at 35% 30%, #fff, #F8D7A8 70%);
+    box-shadow: 0 12px 25px rgba(59,36,24,.13), inset -5px -6px 12px rgba(190,112,28,.12);
+    animation: moodies-boule 5s ease-in-out infinite reverse;
+}
+
+/* Petites particules créées par le script */
+.moodies-particles {
+    position: absolute;
+    inset: -25px;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+.moodies-particle {
+    position: absolute;
+    display: block;
+    width: var(--particle-size, 7px);
+    height: var(--particle-size, 7px);
+    left: var(--particle-x);
+    top: var(--particle-y);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, #F4A340 70%);
+    box-shadow: 0 0 15px rgba(244,163,64,.48);
+    opacity: .7;
+    animation: moodies-particle-float var(--particle-duration, 7s) ease-in-out infinite;
+    animation-delay: var(--particle-delay, 0s);
+}
+
+/* Cartes produits : perspective + reflet */
+#liste-produits { perspective: 1200px; }
+#menu .card {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+    border: 1px solid rgba(244,163,64,.10);
+    box-shadow: 0 12px 30px rgba(59,36,24,.08), 0 2px 7px rgba(59,36,24,.04);
+    transition: transform .18s ease-out, box-shadow .35s ease, border-color .35s ease;
+}
+#menu .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.55) 48%, transparent 72%);
+    transform: translateX(-100%);
+    transition: transform .7s ease, opacity .3s ease;
+}
+#menu .card:hover {
+    border-color: rgba(244,163,64,.45);
+    box-shadow: 0 25px 50px rgba(59,36,24,.16), 0 8px 24px rgba(244,163,64,.12);
+}
+#menu .card:hover::after { opacity: 1; transform: translateX(100%); }
+#menu .card img {
+    transform: translateZ(18px);
+    backface-visibility: hidden;
+}
+#menu .card-body { transform: translateZ(12px); }
+#menu .card .btn {
+    box-shadow: 0 7px 15px rgba(59,36,24,.14);
+}
+
+/* Sections et blocs : apparition douce au scroll */
+.moodies-reveal {
+    opacity: 0;
+    transform: translateY(38px) scale(.975);
+    transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.moodies-reveal.moodies-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.verset-card {
+    border: 1px solid rgba(244,163,64,.14);
+    box-shadow: 0 22px 55px rgba(59,36,24,.10), 0 5px 15px rgba(244,163,64,.08);
+    transform-style: preserve-3d;
+    transition: transform .45s ease, box-shadow .45s ease;
+}
+.verset-icon {
+    display: inline-block;
+    filter: drop-shadow(0 8px 10px rgba(244,163,64,.24));
+    animation: moodies-icon-float 4s ease-in-out infinite;
+}
+
+/* Boutons plus tactiles */
+.btn-hero,
+#bouton,
+#citation-bouton,
+#contact .btn-success,
+#menu .card .btn {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 9px 22px rgba(59,36,24,.15);
+}
+.btn-hero::before,
+#bouton::before,
+#citation-bouton::before,
+#contact .btn-success::before,
+#menu .card .btn::before {
+    content: "";
+    position: absolute;
+    top: -80%;
+    left: -35%;
+    width: 25%;
+    height: 260%;
+    background: rgba(255,255,255,.22);
+    transform: rotate(25deg);
+    transition: left .65s ease;
+}
+.btn-hero:hover::before,
+#bouton:hover::before,
+#citation-bouton:hover::before,
+#contact .btn-success:hover::before,
+#menu .card .btn:hover::before { left: 125%; }
+
+/* Navbar avec effet de verre discret */
+.navbar {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 5px 25px rgba(59,36,24,.055) !important;
+}
+
+@keyframes moodies-orbe {
+    from { transform: translate3d(0, 0, 0) scale(.92); }
+    to { transform: translate3d(-22px, 25px, 0) scale(1.12); }
+}
+@keyframes moodies-boule {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50% { transform: translate3d(0, -16px, 18px) rotate(12deg); }
+}
+@keyframes moodies-badge {
+    0%, 100% { box-shadow: 0 8px 24px rgba(244,163,64,.16); }
+    50% { box-shadow: 0 10px 30px rgba(244,163,64,.34); }
+}
+@keyframes moodies-particle-float {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(.8); opacity: .25; }
+    50% { transform: translate3d(12px, -28px, 0) scale(1.25); opacity: .85; }
+}
+@keyframes moodies-icon-float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-9px) rotate(5deg); }
+}
+
+@media (max-width: 991px) {
+    .hero-image-container::before { width: 78px; height: 78px; right: -5px; }
+    .hero-image-container::after { width: 42px; height: 42px; left: -5px; }
+}
+@media (max-width: 576px) {
+    .hero-image-wrapper::after { right: 18px; bottom: 18px; }
+    .moodies-particles { inset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero::before, .hero::after, .hero-image-container::before,
+    .hero-image-container::after, .hero-badge, .verset-icon,
+    .moodies-particle { animation: none !important; }
+    .moodies-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+

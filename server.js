@@ -1,12 +1,61 @@
 
+require("dotenv").config();
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const express = require("express");
+const multer = require("multer");
+
+const { Readable } = require("stream");
+const cloudinary = require("cloudinary").v2;
+
 const connexion = require("./database");
 
 const app = express();
-const port = process.env.PORT || 3000;
+app.use((req, res, next) => {
+    console.log("ENTRÉE SERVEUR :", req.method, req.originalUrl);
+    next();
+});
+// =================================
+// CONFIGURATION CLOUDINARY
+// =================================
 
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype.startsWith("image/")) {
+            cb(null, true);
+        } else {
+            cb(new Error("Seules les images sont autorisées."));
+        }
+    }
+});
+
+function envoyerVersCloudinary(buffer) {
+    return new Promise((resolve, reject) => {
+        const flux = cloudinary.uploader.upload_stream(
+            {
+                folder: "nayora/photos-clients",
+                resource_type: "image"
+            },
+            (erreur, resultat) => {
+                if (erreur) return reject(erreur);
+                resolve(resultat);
+            }
+        );
+
+        Readable.from(buffer).pipe(flux);
+    });
+}
+const port = 3001;
 // =================================
 // SESSION
 // =================================
@@ -25,17 +74,63 @@ app.use(session({
 
 app.use(express.json());
 
+app.use((req, res, next) => {
+    if (req.originalUrl.includes("/api/mon-compte")) {
+        console.log("REQUÊTE REÇUE PAR LE SERVEUR :", req.originalUrl);
+    }
+    next();
+});
 // =================================
 // VERIFICATION ADMIN
 // =================================
 
 function verifierAdmin(req, res, next) {
+
     if (!req.session.admin) {
+
+        // Pour les requêtes API, renvoyer du JSON
+        if (req.originalUrl.startsWith("/api/")) {
+            return res.status(401).json({
+                message: "Session administrateur expirée. Veuillez vous reconnecter."
+            });
+        }
+
+        // Pour les pages HTML, conserver la redirection
         return res.redirect("/connexion");
     }
 
     next();
 }
+
+
+function verifierUtilisateur(req, res, next) {
+    if (!req.session.utilisateur) {
+        return res.status(401).json({
+            message: "Veuillez vous connecter."
+        });
+    }
+
+    next();
+}
+
+function verifierVendeur(req, res, next) {
+
+    if (
+        !req.session.utilisateur ||
+        req.session.utilisateur.role !== "vendeur"
+    ) {
+        return res.status(403).json({
+            message: "Accès réservé aux vendeurs."
+        });
+    }
+
+    next();
+}
+
+// ROUTES DES COMMANDES VENDEUR
+const routesVendeurCommandes = require("./routes-vendeur-commandes");
+
+app.use("/api/vendeur", routesVendeurCommandes(connexion, verifierVendeur));
 
 // =================================
 // JOURNAL DES REQUETES
@@ -46,9 +141,43 @@ app.use((req, res, next) => {
     next();
 });
 
+app.use((req, res, next) => {
+    console.log("REQUÊTE REÇUE :", req.method, req.originalUrl);
+    next();
+});
 app.use(express.static("public"));
 
+
 // =================================
+// ENVOI DE PHOTO CLIENT
+// =================================
+
+app.post("/api/upload-photo", upload.single("photo"), async (req, res) => {
+    console.log("ROUTE PHOTO ATTEINTE");
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Aucune photo reçue."
+            });
+        }
+
+        const resultat = await envoyerVersCloudinary(req.file.buffer);
+
+        return res.status(200).json({
+            success: true,
+            photoUrl: resultat.secure_url
+        });
+
+    } catch (erreur) {
+        console.error("Erreur Cloudinary :", erreur);
+
+        return res.status(500).json({
+            message: "Échec de l'envoi de la photo."
+        });
+    }
+});
+
+// =============================
 // PAGES ADMIN
 // =================================
 
@@ -229,11 +358,34 @@ app.post("/api/panier", (req, res) => {
 // PRODUITS
 // =================================
 
+// =====================================
+// RÉCUPÉRER TOUTES LES BOUTIQUES ACTIVES
+// =====================================
+
+
 app.get("/api/produits", (req, res) => {
 
-    const sql = "SELECT * FROM produits";
+    const boutiqueId = req.query.boutique_id;
 
-    connexion.query(sql, (erreur, resultats) => {
+    let sql = "SELECT * FROM produits";
+    let valeurs = [];
+
+    // Si une boutique précise est demandée
+    if (boutiqueId !== undefined) {
+
+        const id = Number(boutiqueId);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({
+                message: "Identifiant de boutique invalide."
+            });
+        }
+
+        sql += " WHERE boutique_id = ?";
+        valeurs.push(id);
+    }
+
+    connexion.query(sql, valeurs, (erreur, resultats) => {
 
         if (erreur) {
             console.error("Erreur MySQL :", erreur.message);
@@ -246,6 +398,90 @@ app.get("/api/produits", (req, res) => {
         res.json(resultats);
     });
 });
+
+
+
+// =====================================
+// RÉCUPÉRER TOUTES LES BOUTIQUES ACTIVES
+// =====================================
+
+app.get("/api/boutiques", (req, res) => {
+
+    const sql = `
+        SELECT
+            b.id,
+            b.nom,
+            b.description,
+            b.logo,
+            b.statut
+        FROM boutiques b
+        WHERE b.statut = 'active'
+        ORDER BY b.id ASC
+    `;
+
+    connexion.query(sql, (erreur, resultats) => {
+
+        if (erreur) {
+            console.error("Erreur récupération boutiques :", erreur);
+
+            return res.status(500).json({
+                message: "Impossible de récupérer les boutiques."
+            });
+        }
+
+        res.json(resultats);
+    });
+});
+
+/* =========================================
+   RECUPERER LES INFORMATIONS D'UNE BOUTIQUE
+========================================= */
+
+app.get("/api/boutiques/:id", (req, res) => {
+
+    const boutiqueId = Number(req.params.id);
+
+    if (!Number.isInteger(boutiqueId) || boutiqueId <= 0) {
+        return res.status(400).json({
+            message: "Identifiant de boutique invalide."
+        });
+    }
+
+    const sql = `
+        SELECT
+            b.id,
+            b.nom,
+            b.description,
+            b.logo,
+            b.statut,
+            u.telephone
+        FROM boutiques b
+        INNER JOIN utilisateurs u
+            ON b.vendeur_id = u.id
+        WHERE b.id = ?
+        AND b.statut = 'active'
+    `;
+
+    connexion.query(sql, [boutiqueId], (erreur, resultats) => {
+
+        if (erreur) {
+            console.error("Erreur récupération boutique :", erreur);
+
+            return res.status(500).json({
+                message: "Impossible de récupérer cette boutique."
+            });
+        }
+
+        if (resultats.length === 0) {
+            return res.status(404).json({
+                message: "Boutique introuvable ou inactive."
+            });
+        }
+
+        res.json(resultats[0]);
+    });
+});
+
 
 app.post("/api/produits", verifierAdmin, (req, res) => {
 
@@ -410,17 +646,246 @@ app.delete("/api/produits/:id", verifierAdmin, (req, res) => {
 // ENREGISTRER UNE COMMANDE
 // =================================
 
+
+/* =================================
+   GESTION DES PRODUITS VENDEUR
+================================= */
+
+// AFFICHER LES PRODUITS DE SA BOUTIQUE
+
+app.get("/api/vendeur/produits", verifierVendeur, (req, res) => {
+
+    const sql = `
+        SELECT p.*
+        FROM produits p
+        INNER JOIN boutiques b ON p.boutique_id = b.id
+        WHERE b.vendeur_id = ?
+        ORDER BY p.id DESC
+    `;
+
+    connexion.query(sql, [req.session.utilisateur.id], (erreur, resultats) => {
+
+        if (erreur) {
+            console.error(erreur.message);
+
+            return res.status(500).json({
+                message: "Impossible de récupérer vos produits."
+            });
+        }
+
+        res.json(resultats);
+    });
+});
+
+
+// AJOUTER UN PRODUIT À SA BOUTIQUE
+
+app.post("/api/vendeur/produits", verifierVendeur, (req, res) => {
+
+    const { nom, description, prix, image, stock } = req.body;
+
+    if (
+        !nom?.trim() ||
+        !description?.trim() ||
+        !image?.trim() ||
+        prix === undefined || prix === "" ||
+        stock === undefined || stock === ""
+    ) {
+        return res.status(400).json({
+            message: "Veuillez remplir tous les champs."
+        });
+    }
+
+    if (
+        !Number.isFinite(Number(prix)) ||
+        Number(prix) <= 0 ||
+        !Number.isInteger(Number(stock)) ||
+        Number(stock) < 0
+    ) {
+        return res.status(400).json({
+            message: "Prix ou stock invalide."
+        });
+    }
+
+    const sql = `
+        INSERT INTO produits
+        (nom, description, prix, image, stock, boutique_id)
+
+        SELECT ?, ?, ?, ?, ?, id
+        FROM boutiques
+        WHERE vendeur_id = ? AND statut = 'active'
+    `;
+
+    connexion.query(
+        sql,
+        [
+            nom.trim(),
+            description.trim(),
+            Number(prix),
+            image.trim(),
+            Number(stock),
+            req.session.utilisateur.id
+        ],
+        (erreur, resultat) => {
+
+            if (erreur) {
+                console.error(erreur.message);
+
+                return res.status(500).json({
+                    message: "Erreur lors de l'ajout du produit."
+                });
+            }
+
+            if (resultat.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Aucune boutique active trouvée."
+                });
+            }
+
+            res.status(201).json({
+                message: "Produit ajouté à votre boutique !",
+                id: resultat.insertId
+            });
+        }
+    );
+});
+
+
+// MODIFIER UN PRODUIT DE SA BOUTIQUE
+
+app.put("/api/vendeur/produits/:id", verifierVendeur, (req, res) => {
+
+    const id = Number(req.params.id);
+    const { nom, description, prix, image, stock } = req.body;
+
+    if (
+        !Number.isInteger(id) || id <= 0 ||
+        !nom?.trim() ||
+        !description?.trim() ||
+        !image?.trim() ||
+        prix === undefined || prix === "" ||
+        stock === undefined || stock === ""
+    ) {
+        return res.status(400).json({
+            message: "Informations invalides."
+        });
+    }
+
+    if (
+        !Number.isFinite(Number(prix)) ||
+        Number(prix) <= 0 ||
+        !Number.isInteger(Number(stock)) ||
+        Number(stock) < 0
+    ) {
+        return res.status(400).json({
+            message: "Prix ou stock invalide."
+        });
+    }
+
+    const sql = `
+        UPDATE produits p
+        INNER JOIN boutiques b ON p.boutique_id = b.id
+        SET
+            p.nom = ?,
+            p.description = ?,
+            p.prix = ?,
+            p.image = ?,
+            p.stock = ?
+        WHERE p.id = ? AND b.vendeur_id = ?
+    `;
+
+    connexion.query(
+        sql,
+        [
+            nom.trim(),
+            description.trim(),
+            Number(prix),
+            image.trim(),
+            Number(stock),
+            id,
+            req.session.utilisateur.id
+        ],
+        (erreur, resultat) => {
+
+            if (erreur) {
+                console.error(erreur.message);
+
+                return res.status(500).json({
+                    message: "Erreur lors de la modification."
+                });
+            }
+
+            if (resultat.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Produit introuvable dans votre boutique."
+                });
+            }
+
+            res.json({
+                message: "Produit modifié avec succès !"
+            });
+        }
+    );
+});
+
+
+// SUPPRIMER UN PRODUIT DE SA BOUTIQUE
+
+app.delete("/api/vendeur/produits/:id", verifierVendeur, (req, res) => {
+
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Identifiant invalide."
+        });
+    }
+
+    const sql = `
+        DELETE p
+        FROM produits p
+        INNER JOIN boutiques b ON p.boutique_id = b.id
+        WHERE p.id = ? AND b.vendeur_id = ?
+    `;
+
+    connexion.query(
+        sql,
+        [id, req.session.utilisateur.id],
+        (erreur, resultat) => {
+
+            if (erreur) {
+                console.error(erreur.message);
+
+                return res.status(500).json({
+                    message: "Erreur lors de la suppression."
+                });
+            }
+
+            if (resultat.affectedRows === 0) {
+                return res.status(404).json({
+                    message: "Produit introuvable dans votre boutique."
+                });
+            }
+
+            res.json({
+                message: "Produit supprimé avec succès !"
+            });
+        }
+    );
+});
+
+
 app.post("/api/commandes", (req, res) => {
 
     const {
-        nom,
-        telephone,
-        modeReception,
-        adresse,
-        modePaiement,
-        produits
-    } = req.body;
-
+    nom,
+    telephone,
+    modeReception,
+    adresse,
+    modePaiement,
+    produits,
+    photoPersonnaliseeUrl
+} = req.body;
     if (
         !nom?.trim() ||
         !telephone?.trim() ||
@@ -509,10 +974,10 @@ app.post("/api/commandes", (req, res) => {
                 const placeholders = ids.map(() => "?").join(",");
 
                 const sqlProduits = `
-                    SELECT id, nom, prix, stock
-                    FROM produits
-                    WHERE id IN (${placeholders})
-                    FOR UPDATE
+                   SELECT id, nom, prix, stock, boutique_id
+FROM produits
+WHERE id IN (${placeholders})
+FOR UPDATE
                 `;
 
                 const produitsBDD = await executer(sqlProduits, ids);
@@ -548,20 +1013,21 @@ app.post("/api/commandes", (req, res) => {
 
                 // Enregistrer la commande
                 const sqlCommande = `
-                    INSERT INTO commandes
-                    (nom_client, telephone, adresse, total,
-                     mode_reception, mode_paiement)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                `;
+    INSERT INTO commandes
+    (nom_client, telephone, adresse, total,
+     mode_reception, mode_paiement, photo_personnalisee_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+`;
 
                 const resultatCommande = await executer(sqlCommande, [
-                    nom.trim(),
-                    telephone.trim(),
-                    adresseFinale,
-                    total,
-                    modeReception,
-                    modePaiement
-                ]);
+    nom.trim(),
+    telephone.trim(),
+    adresseFinale,
+    total,
+    modeReception,
+    modePaiement,
+    photoPersonnaliseeUrl || null
+]);
 
                 const commandeId = resultatCommande.insertId;
 
@@ -590,6 +1056,23 @@ app.post("/api/commandes", (req, res) => {
                     );
                 }
 
+                // Créer une association pour chaque boutique concernée
+const boutiquesConcernees = [
+    ...new Set(
+        produitsBDD
+            .map(produit => Number(produit.boutique_id))
+            .filter(id => Number.isInteger(id) && id > 0)
+    )
+];
+
+for (const boutiqueId of boutiquesConcernees) {
+    await executer(
+        `INSERT INTO commandes_boutiques
+            (commande_id, boutique_id, statut)
+         VALUES (?, ?, 'En attente')`,
+        [commandeId, boutiqueId]
+    );
+}
                 // Valider la transaction
                 connection.commit((erreurCommit) => {
 
@@ -830,9 +1313,11 @@ app.get("/api/commandes/paginees", verifierAdmin, (req, res) => {
 // MODIFIER LE STATUT D'UNE COMMANDE
 // =================================
 
-app.put("/api/commandes/:id/statut", verifierAdmin, (req, res) => {
+
+app.put("/api/commandes/:id/statut", verifierAdmin, async (req, res) => {
 
     const id = Number(req.params.id);
+    console.log("PHOTO REÇUE PAR LE SERVEUR :", photoPersonnaliseeUrl);
     const { statut } = req.body;
 
     const statutsAutorises = [
@@ -853,44 +1338,89 @@ app.put("/api/commandes/:id/statut", verifierAdmin, (req, res) => {
         });
     }
 
-    const sql = "UPDATE commandes SET statut = ? WHERE id = ?";
+    const db = connexion.promise();
+    let connection;
 
-    connexion.query(sql, [statut, id], (erreur, resultat) => {
+    try {
+        connection = await db.getConnection();
 
-        if (erreur) {
-            console.error(erreur.message);
+        await connection.beginTransaction();
 
-            return res.status(500).json({
-                message: "Erreur lors de la modification du statut."
-            });
-        }
+        const [commande] = await connection.query(
+            "SELECT id FROM commandes WHERE id = ? FOR UPDATE",
+            [id]
+        );
 
-        if (resultat.affectedRows === 0) {
+        if (commande.length === 0) {
+            await connection.rollback();
+
             return res.status(404).json({
                 message: "Commande introuvable."
             });
         }
 
-        connexion.query(
-            "SELECT id, nom_client, telephone FROM commandes WHERE id = ?",
-            [id],
-            (erreurLecture, commandes) => {
-
-                if (erreurLecture) {
-                    console.error(erreurLecture.message);
-
-                    return res.status(500).json({
-                        message: "Statut modifié, mais impossible de récupérer les informations du client."
-                    });
-                }
-
-                res.json({
-                    message: "Statut de la commande modifié !",
-                    commande: commandes[0]
-                });
-            }
+        const [boutiques] = await connection.query(
+            `SELECT id, statut
+             FROM commandes_boutiques
+             WHERE commande_id = ?
+             FOR UPDATE`,
+            [id]
         );
-    });
+
+        for (const boutique of boutiques) {
+
+            if (boutique.statut !== statut) {
+                await connection.query(
+                    `INSERT INTO historique_commandes_boutiques
+                    (commande_boutique_id, ancien_statut, nouveau_statut)
+                    VALUES (?, ?, ?)`,
+                    [boutique.id, boutique.statut, statut]
+                );
+            }
+        }
+
+        await connection.query(
+            `UPDATE commandes_boutiques
+             SET statut = ?, date_modification = CURRENT_TIMESTAMP
+             WHERE commande_id = ?`,
+            [statut, id]
+        );
+
+        await connection.query(
+            "UPDATE commandes SET statut = ? WHERE id = ?",
+            [statut, id]
+        );
+
+        await connection.commit();
+
+        const [commandes] = await db.query(
+            "SELECT id, nom_client, telephone FROM commandes WHERE id = ?",
+            [id]
+        );
+
+        return res.json({
+            message: "Statut de la commande modifié !",
+            commande: commandes[0]
+        });
+
+    } catch (erreur) {
+
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error("Erreur modification statut :", erreur);
+
+        return res.status(500).json({
+            message: "Erreur lors de la modification du statut."
+        });
+
+    } finally {
+
+        if (connection) {
+            connection.release();
+        }
+    }
 });
 
 // =================================
@@ -988,6 +1518,7 @@ app.get("/api/statistiques/ventes", verifierAdmin, (req, res) => {
 app.post("/api/admin/connexion", (req, res) => {
 
     const { email, motDePasse } = req.body;
+    console.log("PHOTO REÇUE :", photoPersonnaliseeUrl);
 
     if (!email || !motDePasse) {
         return res.status(400).json({
@@ -1144,12 +1675,362 @@ app.post("/api/suivi-commande", (req, res) => {
     );
 });
 
+
+
+// ======================================
+// RETROUVER MES COMMANDES PAR TÉLÉPHONE
+// ======================================
+
+app.post("/api/mes-commandes", (req, res) => {
+
+    const telephone = (req.body.telephone || "").trim();
+
+    if (!telephone) {
+        return res.status(400).json({
+            message: "Veuillez saisir votre numéro de téléphone."
+        });
+    }
+
+    const sql = `
+        SELECT
+            id,
+            nom_client,
+            telephone,
+            statut,
+            total,
+            date_commande,
+            mode_reception
+        FROM commandes
+        WHERE telephone = ?
+        ORDER BY date_commande DESC
+        LIMIT 20
+    `;
+
+    connexion.query(sql, [telephone], (erreur, resultats) => {
+
+        if (erreur) {
+            console.error("Erreur récupération commandes :", erreur);
+
+            return res.status(500).json({
+                message: "Impossible de retrouver vos commandes."
+            });
+        }
+
+        if (resultats.length === 0) {
+            return res.status(404).json({
+                message: "Aucune commande trouvée avec ce numéro."
+            });
+        }
+
+        res.json(resultats);
+    });
+});
+
 // =================================
 // DEMARRER LE SERVEUR
 // =================================
 
-console.log("VERSION TEST SUIVI CHARGEE");
 
+/* =================================
+   INSCRIPTION CLIENT ET VENDEUR
+================================= */
+
+app.post("/api/inscription", async (req, res) => {
+    const {
+        nom,
+        email,
+        telephone,
+        motDePasse,
+        role,
+        nomBoutique,
+        descriptionBoutique
+    } = req.body;
+
+    if (
+        !nom?.trim() ||
+        !email?.trim() ||
+        !motDePasse ||
+        !["client", "vendeur"].includes(role)
+    ) {
+        return res.status(400).json({
+            message: "Informations d'inscription invalides."
+        });
+    }
+
+    if (motDePasse.length < 8) {
+        return res.status(400).json({
+            message: "Le mot de passe doit contenir au moins 8 caractères."
+        });
+    }
+
+    if (role === "vendeur" && !nomBoutique?.trim()) {
+        return res.status(400).json({
+            message: "Le nom de votre boutique est obligatoire."
+        });
+    }
+
+    let connection;
+
+    try {
+        const motDePasseHash = await bcrypt.hash(motDePasse, 10);
+
+        connection = await connexion.promise().getConnection();
+        await connection.beginTransaction();
+
+        const [resultat] = await connection.execute(
+            `INSERT INTO utilisateurs
+            (nom, email, telephone, mot_de_passe, role)
+            VALUES (?, ?, ?, ?, ?)`,
+            [
+                nom.trim(),
+                email.trim().toLowerCase(),
+                telephone?.trim() || null,
+                motDePasseHash,
+                role
+            ]
+        );
+
+        const utilisateurId = resultat.insertId;
+
+        if (role === "vendeur") {
+            await connection.execute(
+                `INSERT INTO boutiques
+                (vendeur_id, nom, description, statut)
+                VALUES (?, ?, ?, 'active')`,
+                [
+                    utilisateurId,
+                    nomBoutique.trim(),
+                    descriptionBoutique?.trim() || null
+                ]
+            );
+        }
+
+        await connection.commit();
+
+        req.session.regenerate((erreur) => {
+            if (erreur) {
+                console.error(erreur.message);
+
+                return res.status(201).json({
+                    message: "Compte créé. Connectez-vous pour continuer."
+                });
+            }
+
+            req.session.utilisateur = {
+                id: utilisateurId,
+                nom: nom.trim(),
+                email: email.trim().toLowerCase(),
+                role
+            };
+
+            req.session.save((erreurSession) => {
+                if (erreurSession) {
+                    console.error(erreurSession.message);
+
+                    return res.status(201).json({
+                        message: "Compte créé. Connectez-vous pour continuer."
+                    });
+                }
+
+                res.status(201).json({
+                    message: role === "vendeur"
+                        ? "Votre compte et votre boutique ont été créés !"
+                        : "Votre compte client a été créé !",
+                    utilisateur: req.session.utilisateur
+                });
+            });
+        });
+
+    } catch (erreur) {
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error("Erreur inscription :", erreur.message);
+
+        if (erreur.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({
+                message: "Cette adresse email est déjà utilisée."
+            });
+        }
+
+        res.status(500).json({
+            message: "Erreur lors de la création du compte."
+        });
+
+    } finally {
+        if (connection) connection.release();
+    }
+});
+
+
+/* =================================
+   CONNEXION CLIENT ET VENDEUR
+================================= */
+
+app.post("/api/connexion", (req, res) => {
+    const { email, motDePasse } = req.body;
+
+    if (!email || !motDePasse) {
+        return res.status(400).json({
+            message: "Veuillez remplir tous les champs."
+        });
+    }
+
+    connexion.query(
+        "SELECT * FROM utilisateurs WHERE email = ?",
+        [email.trim().toLowerCase()],
+        async (erreur, resultats) => {
+            if (erreur) {
+                console.error(erreur.message);
+
+                return res.status(500).json({
+                    message: "Erreur du serveur."
+                });
+            }
+
+            if (resultats.length === 0) {
+                return res.status(401).json({
+                    message: "Email ou mot de passe incorrect."
+                });
+            }
+
+            const utilisateur = resultats[0];
+
+            const motDePasseCorrect = await bcrypt.compare(
+                motDePasse,
+                utilisateur.mot_de_passe
+            );
+
+            if (!motDePasseCorrect) {
+                return res.status(401).json({
+                    message: "Email ou mot de passe incorrect."
+                });
+            }
+
+            req.session.regenerate((erreurSession) => {
+                if (erreurSession) {
+                    return res.status(500).json({
+                        message: "Impossible de sécuriser la session."
+                    });
+                }
+
+                req.session.utilisateur = {
+                    id: utilisateur.id,
+                    nom: utilisateur.nom,
+                    email: utilisateur.email,
+                    role: utilisateur.role
+                };
+
+                req.session.save((erreurSauvegarde) => {
+                    if (erreurSauvegarde) {
+                        return res.status(500).json({
+                            message: "Erreur lors de la création de la session."
+                        });
+                    }
+
+                    res.json({
+                        message: "Connexion réussie !",
+                        utilisateur: req.session.utilisateur
+                    });
+                });
+            });
+        }
+    );
+});
+
+
+/* =================================
+   INFORMATIONS DE L'UTILISATEUR CONNECTÉ
+================================= */
+
+
+app.get("/api/mon-compte", verifierUtilisateur, async (req, res) => {
+
+    try {
+
+        console.log("ROUTE MON COMPTE AVEC BOUTIQUE EXECUTEE");
+
+        const utilisateurId = req.session.utilisateur.id;
+
+        const [resultats] = await connexion.promise().query(
+            `SELECT
+                u.id,
+                u.nom,
+                u.email,
+                u.telephone,
+                u.role,
+                b.id AS boutique_id,
+                b.nom AS boutique_nom,
+                b.description AS boutique_description,
+                b.logo AS boutique_logo
+            FROM utilisateurs u
+            LEFT JOIN boutiques b ON b.vendeur_id = u.id
+            WHERE u.id = ?`,
+            [utilisateurId]
+        );
+
+        if (resultats.length === 0) {
+            return res.status(404).json({
+                message: "Utilisateur introuvable."
+            });
+        }
+
+        res.json(resultats[0]);
+
+    } catch (erreur) {
+
+        console.error("Erreur récupération du compte :", erreur);
+
+        res.status(500).json({
+            message: "Impossible de récupérer les informations du compte."
+        });
+
+    }
+
+});
+
+
+
+/* =================================
+   DÉCONNEXION CLIENT OU VENDEUR
+================================= */
+
+app.post("/api/deconnexion", verifierUtilisateur, (req, res) => {
+    delete req.session.utilisateur;
+
+    req.session.save((erreur) => {
+        if (erreur) {
+            return res.status(500).json({
+                message: "Erreur lors de la déconnexion."
+            });
+        }
+
+        res.json({
+            message: "Déconnexion réussie."
+        });
+    });
+});
+
+console.log("VERSION TEST SUIVI CHARGEE");
+app.get("/api/ping-boutique", (req, res) => {
+    res.send("LE BON SERVER.JS EST BIEN EXECUTE");
+});
+console.log("ROUTE BOUTIQUE CHARGEE");
+app.get("/api/ping-boutique", (req, res) => {
+    res.send("LE BON SERVER.JS EST BIEN EXECUTE");
+});
+
+console.log("DÉTAIL DES ROUTES :");
+
+app.router.stack.forEach(route => {
+    if (route.route) {
+        console.log({
+            chemin: route.route.path,
+            methodes: route.route.methods
+        });
+    }
+});
 app.listen(port, () => {
     console.log(`Serveur lancé sur http://localhost:${port}`);
 });
