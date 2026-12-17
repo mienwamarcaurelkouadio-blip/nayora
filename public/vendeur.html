@@ -628,6 +628,97 @@ body {
     }
 }
 
+
+/* =================================
+   INTERFACE PLUS STABLE ET FLUIDE
+================================= */
+
+/* Supprimer les mouvements 3D */
+.stat-card,
+.content-card {
+    transform: none !important;
+    transform-style: flat !important;
+    transition: box-shadow .2s ease, border-color .2s ease !important;
+}
+
+.stat-card:hover,
+.content-card:hover {
+    transform: none !important;
+}
+
+/* Tableau des commandes */
+.table-responsive {
+    position: relative;
+    overflow-x: auto;
+    isolation: isolate;
+}
+
+#table-commandes {
+    min-width: 760px;
+}
+
+#table-commandes tbody tr {
+    animation: none !important;
+    transform: none !important;
+}
+
+/* Listes de statuts faciles à utiliser */
+#table-commandes .form-select {
+    position: relative;
+    z-index: 2;
+    min-width: 155px;
+    min-height: 40px;
+    padding: 8px 30px 8px 12px;
+    border: 1px solid #ded4e8;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: auto;
+    background-position: right 9px center;
+}
+
+#table-commandes .form-select:focus,
+#nouveau-statut:focus {
+    outline: none;
+    border-color: #7543a5;
+    box-shadow: 0 0 0 3px rgba(117, 67, 165, .13);
+}
+
+#table-commandes .form-select:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* Suppression des animations répétitives */
+.ligne-animee,
+.statut-anime {
+    animation: none !important;
+}
+
+/* Boutons plus agréables */
+.btn-primary-custom,
+.btn-primary {
+    transition: background-color .2s ease, box-shadow .2s ease !important;
+}
+
+.btn-primary-custom:hover,
+.btn-primary:hover {
+    transform: none !important;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    #table-commandes .form-select {
+        min-width: 145px;
+    }
+
+    .table-responsive {
+        border-radius: 10px;
+    }
+}
+
+
     </style>
 </head>
 <body>
@@ -650,6 +741,11 @@ body {
         <i class="bi bi-shop"></i>
         <span>Voir ma boutique</span>
     </a>
+
+    <a class="nav-link" data-section="personnalisation">
+    <i class="bi bi-palette"></i>
+    <span>Personnaliser ma boutique</span>
+</a>
 
     <a class="nav-link" data-section="produits">
         <i class="bi bi-box-seam"></i>
@@ -904,6 +1000,64 @@ body {
 
 </section>
 
+
+<!-- PERSONNALISATION DE LA BOUTIQUE -->
+<section id="personnalisation" class="section">
+
+    <div class="mb-4">
+        <h3>Personnaliser ma boutique</h3>
+        <p class="text-muted">
+            Personnalisez l'apparence et les informations de votre boutique NAYORA.
+        </p>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+
+        <form id="form-personnalisation-boutique">
+
+            <div class="mb-3">
+                <label class="form-label">Nom de la boutique</label>
+                <input type="text" id="personnalisation-nom"
+                       class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Slogan</label>
+                <input type="text" id="personnalisation-slogan"
+                       class="form-control"
+                       placeholder="Ex : Des souvenirs qui restent">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea id="personnalisation-description"
+                          class="form-control" rows="4"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Logo de la boutique</label>
+                <input type="file" id="personnalisation-logo"
+                       class="form-control" accept="image/*">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Image de couverture</label>
+                <input type="file" id="personnalisation-couverture"
+                       class="form-control" accept="image/*">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Enregistrer les modifications
+            </button>
+
+            <div id="message-personnalisation" class="mt-3"></div>
+
+        </form>
+
+    </div>
+
+</section>
+
 </main>
 
 <!-- MODAL PRODUIT -->
@@ -931,7 +1085,29 @@ body {
 
                     <div class="mb-3">
                         <label class="form-label" for="image">Image</label>
-                        <input type="text" class="form-control" id="image" required placeholder="images/produit.jpg">
+                      <div class="mb-3">
+    <label class="form-label" for="image-fichier">
+        Photo du produit
+    </label>
+
+    <input
+        type="file"
+        class="form-control"
+        id="image-fichier"
+        accept="image/*"
+    >
+
+    <input type="hidden" id="image">
+
+    <div class="mt-3" id="apercu-container" style="display:none;">
+        <img
+            id="apercu-image"
+            src=""
+            alt="Aperçu du produit"
+            style="width:150px;height:150px;object-fit:cover;border-radius:12px;"
+        >
+    </div>
+</div>
                     </div>
 
                     <div class="row">
@@ -1084,10 +1260,23 @@ async function verifierSession() {
         const boutonBoutique = document.getElementById("btn-voir-boutique");
 
         if (utilisateur.boutique_id) {
-            boutonBoutique.href = `/boutique.html?id=${utilisateur.boutique_id}`;
-            boutonBoutique.hidden = false;
-        }
+    const idBoutique = Number(utilisateur.boutique_id);
 
+    boutonBoutique.href = idBoutique === 2
+        ? "/moodies.html"
+        : `/boutique.html?id=${idBoutique}`;
+
+    boutonBoutique.hidden = false;
+}
+        // Préremplir le formulaire de personnalisation
+        document.getElementById("personnalisation-nom").value =
+            utilisateur.boutique_nom || "";
+
+        document.getElementById("personnalisation-slogan").value =
+            utilisateur.boutique_slogan || "";
+
+        document.getElementById("personnalisation-description").value =
+            utilisateur.boutique_description || "";
         return true;
 
     } catch (erreur) {
@@ -1376,11 +1565,9 @@ async function chargerCommandes() {
                     let numero = String(commande.telephone || "")
                         .replace(/\D/g, "");
 
-                    if (numero.startsWith("0")) {
-                        numero = "225" + numero.substring(1);
-                    } else if (numero && !numero.startsWith("225")) {
-                        numero = "225" + numero;
-                    }
+                    if (numero && !numero.startsWith("225")) {
+    numero = "225" + numero;
+}
 
                     if (numero.length >= 12) {
                         const message =
@@ -1531,6 +1718,27 @@ async function voirCommande(id) {
         const details = document.getElementById("details-commande");
 
         details.innerHTML = `
+
+        <div class="mt-4 mb-4 p-3 rounded" style="background:#f8f1f4;">
+    <h6 class="fw-bold">Personnalisation du cadre</h6>
+
+    ${
+        commande.photo_personnalisee_url
+        ? `
+            <a href="${echapperHTML(commande.photo_personnalisee_url)}"
+               target="_blank" rel="noopener">
+                <img src="${echapperHTML(commande.photo_personnalisee_url)}"
+                     alt="Photo envoyée par le client"
+                     style="width:150px;height:150px;object-fit:cover;border-radius:10px;">
+            </a>
+            <p class="mt-2 mb-0">
+                <strong>Format choisi :</strong>
+                ${echapperHTML(commande.taille_cadre || "Non précisé")}
+            </p>
+          `
+        : `<p class="mb-0">Aucune personnalisation pour cette commande.</p>`
+    }
+</div>
             <h6 class="fw-bold">Commande #${echapperHTML(commande.id)}</h6>
 
             <p><strong>Client :</strong> <span id="detail-client"></span></p>
@@ -1639,37 +1847,93 @@ async function voirCommande(id) {
 // MODIFIER LE STATUT DEPUIS LE MODAL
 // =====================================
 
+
+
 async function modifierStatutCommande() {
 
     if (!commandeSelectionnee) return;
 
     const bouton = document.getElementById("btn-statut");
     const message = document.getElementById("message-statut");
-
     const statut = document.getElementById("nouveau-statut").value;
 
     bouton.disabled = true;
-
     message.className = "small mt-2 text-muted";
     message.textContent = "Enregistrement...";
 
+    let fenetreWhatsApp = null;
+
+    // Ouvrir immédiatement une fenêtre au clic pour éviter le blocage.
+    if (statut === "Prête") {
+        fenetreWhatsApp = window.open("about:blank", "_blank");
+
+        if (!fenetreWhatsApp) {
+            bouton.disabled = false;
+            message.textContent =
+                "Autorise les fenêtres pop-up dans ton navigateur puis réessaie.";
+            message.className = "small mt-2 text-danger";
+            return;
+        }
+    }
+
     try {
-        const resultat = await envoyerNouveauStatut(
-            commandeSelectionnee,
-            statut
-        );
+
+        if (statut === "Prête") {
+
+            const reponseCommande = await fetch(
+                `/api/vendeur/commandes/${commandeSelectionnee}`,
+                { cache: "no-store" }
+            );
+
+            const resultatCommande = await reponseCommande.json();
+
+            if (!reponseCommande.ok) {
+                throw new Error("Impossible de récupérer le numéro du client.");
+            }
+
+            const commande = resultatCommande.commande;
+
+            let numero = String(commande.telephone || "")
+                .replace(/\D/g, "");
+
+            if (numero.startsWith("0")) {
+                numero = "225" + numero;
+            } else if (numero && !numero.startsWith("225")) {
+                numero = "225" + numero;
+            }
+
+            if (numero.length !== 13) {
+                throw new Error("Le numéro du client doit contenir 10 chiffres.");
+            }
+
+            const texte =
+                `Bonjour ${commande.nom_client || ""} ! 😊\n\n` +
+                `Votre commande sur NAYORA est prête ! 🎉\n\n` +
+                `Vous pouvez nous contacter pour organiser la récupération.\n\n` +
+                `Merci pour votre confiance !`;
+
+            const lienWhatsApp =
+                `https://wa.me/${numero}?text=${encodeURIComponent(texte)}`;
+
+            await envoyerNouveauStatut(commandeSelectionnee, statut);
+
+            fenetreWhatsApp.location.href = lienWhatsApp;
+
+        } else {
+            await envoyerNouveauStatut(commandeSelectionnee, statut);
+        }
 
         message.className = "small mt-2 text-success";
-        message.textContent =
-            resultat.message || "Statut modifié avec succès.";
+        message.textContent = "Statut modifié avec succès.";
 
         await chargerCommandes();
         await chargerStatistiques();
         await chargerCommandesDashboard();
-
         await voirCommande(commandeSelectionnee);
 
     } catch (erreur) {
+
+        if (fenetreWhatsApp) fenetreWhatsApp.close();
 
         message.className = "small mt-2 text-danger";
         message.textContent = erreur.message;
@@ -1890,6 +2154,33 @@ commandesDejaConnues = commandes.map(commande =>
     }
 }
 
+
+
+const champImage = document.getElementById("image-fichier");
+const apercuContainer = document.getElementById("apercu-container");
+const apercuImage = document.getElementById("apercu-image");
+
+champImage.addEventListener("change", () => {
+    const fichier = champImage.files[0];
+
+    if (!fichier) return;
+
+    if (!fichier.type.startsWith("image/")) {
+        alert("Veuillez sélectionner une image.");
+        champImage.value = "";
+        return;
+    }
+
+    if (fichier.size > 5 * 1024 * 1024) {
+        alert("L'image ne doit pas dépasser 5 Mo.");
+        champImage.value = "";
+        return;
+    }
+
+    apercuImage.src = URL.createObjectURL(fichier);
+    apercuContainer.style.display = "block";
+});
+
 // =====================================
 // AJOUTER UN PRODUIT
 // =====================================
@@ -1897,6 +2188,11 @@ commandesDejaConnues = commandes.map(commande =>
 function ouvrirModal() {
 
     document.getElementById("form-produit").reset();
+
+    document.getElementById("image").value = "";
+champImage.value = "";
+apercuImage.src = "";
+apercuContainer.style.display = "none";
 
     document.getElementById("produit-id").value = "";
 
@@ -1927,6 +2223,10 @@ function modifierProduit(id) {
     document.getElementById("nom").value = produit.nom || "";
     document.getElementById("description").value = produit.description || "";
     document.getElementById("image").value = produit.image || "";
+    if (produit.image) {
+    apercuImage.src = produit.image;
+    apercuContainer.style.display = "block";
+}
     document.getElementById("prix").value = produit.prix;
     document.getElementById("stock").value = produit.stock;
 
@@ -1945,6 +2245,7 @@ function modifierProduit(id) {
 // ENREGISTRER LE PRODUIT
 // =====================================
 
+
 document.getElementById("form-produit").addEventListener(
     "submit",
     async evenement => {
@@ -1952,21 +2253,55 @@ document.getElementById("form-produit").addEventListener(
         evenement.preventDefault();
 
         const id = document.getElementById("produit-id").value;
-
-        const produit = {
-            nom: document.getElementById("nom").value.trim(),
-            description: document.getElementById("description").value.trim(),
-            image: document.getElementById("image").value.trim(),
-            prix: Number(document.getElementById("prix").value),
-            stock: Number(document.getElementById("stock").value)
-        };
-
         const message = document.getElementById("message-modal");
         const bouton = document.getElementById("btn-enregistrer");
 
         bouton.disabled = true;
 
         try {
+            let imageUrl = document.getElementById("image").value.trim();
+
+            // 1. Envoyer la nouvelle image sur Cloudinary
+            const fichier = champImage.files[0];
+
+            if (fichier) {
+                message.className = "text-primary small";
+                message.textContent = "Envoi de l'image en cours...";
+
+                const formulaireImage = new FormData();
+                formulaireImage.append("photo", fichier);
+
+                const upload = await fetch("/api/upload-produit", {
+                    method: "POST",
+                    body: formulaireImage
+                });
+
+                const resultatUpload = await upload.json();
+
+                if (!upload.ok) {
+                    throw new Error(
+                        resultatUpload.message || "Erreur d'envoi de l'image."
+                    );
+                }
+
+                imageUrl = resultatUpload.photoUrl;
+            }
+
+            // 2. Vérifier qu'une image existe
+            if (!imageUrl) {
+                throw new Error("Veuillez sélectionner une image.");
+            }
+
+            // 3. Préparer le produit
+            const produit = {
+                nom: document.getElementById("nom").value.trim(),
+                description: document.getElementById("description").value.trim(),
+                image: imageUrl,
+                prix: Number(document.getElementById("prix").value),
+                stock: Number(document.getElementById("stock").value)
+            };
+
+            // 4. Enregistrer dans la base de données
             const reponse = await fetch(
                 id
                     ? `/api/vendeur/produits/${id}`
@@ -1997,6 +2332,7 @@ document.getElementById("form-produit").addEventListener(
             setTimeout(() => modalProduit.hide(), 700);
 
         } catch (erreur) {
+            console.error("Erreur produit :", erreur);
 
             message.className = "text-danger small";
             message.textContent = erreur.message;
@@ -2086,6 +2422,7 @@ document.getElementById("btn-deconnexion").addEventListener(
 );
 
 
+
 // =====================================
 // ANIMATIONS INTERACTIVES NAYORA
 // =====================================
@@ -2143,6 +2480,78 @@ function initialiserAnimations() {
     });
 }
 
+
+
+ // =====================================
+ // ENREGISTRER LA PERSONNALISATION
+ // =====================================
+
+document.getElementById("form-personnalisation-boutique")
+    .addEventListener("submit", async (evenement) => {
+
+        evenement.preventDefault();
+
+        const formulaire = evenement.currentTarget;
+        const message = document.getElementById("message-personnalisation");
+        const bouton = formulaire.querySelector('button[type="submit"]');
+
+        const donnees = new FormData();
+
+        donnees.append(
+            "nom",
+            document.getElementById("personnalisation-nom").value.trim()
+        );
+
+        donnees.append(
+            "slogan",
+            document.getElementById("personnalisation-slogan").value.trim()
+        );
+
+        donnees.append(
+            "description",
+            document.getElementById("personnalisation-description").value.trim()
+        );
+
+        const logo = document.getElementById("personnalisation-logo").files[0];
+        const couverture = document.getElementById("personnalisation-couverture").files[0];
+
+        if (logo) donnees.append("logo", logo);
+        if (couverture) donnees.append("couverture", couverture);
+
+        bouton.disabled = true;
+        bouton.textContent = "Enregistrement...";
+
+        message.textContent = "";
+
+        try {
+            const reponse = await fetch("/api/vendeur/boutique", {
+                method: "PUT",
+                body: donnees
+            });
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok) {
+                throw new Error(resultat.message || "Erreur lors de l'enregistrement.");
+            }
+
+            message.className = "mt-3 text-success";
+            message.textContent = resultat.message;
+
+            document.getElementById("nom-vendeur").textContent =
+                donnees.get("nom");
+
+        } catch (erreur) {
+            console.error("Erreur personnalisation :", erreur);
+
+            message.className = "mt-3 text-danger";
+            message.textContent = erreur.message;
+
+        } finally {
+            bouton.disabled = false;
+            bouton.textContent = "Enregistrer les modifications";
+        }
+    });
 
 // =====================================
 // INITIALISATION

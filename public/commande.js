@@ -143,22 +143,37 @@ formulaire.addEventListener("submit", async function(event) {
     const mode = modeReception.value;
     const paiement = document.getElementById("mode-paiement").value;
 
-    const donneesCommande = {
+    const contientCadrePersonnalise = panier.some(
+    produit => [30005, 120005].includes(Number(produit.id))
+);
+
+const photoCadre = contientCadrePersonnalise
+    ? localStorage.getItem("photo_personnalisee")
+    : null;
+
+const tailleCadre = contientCadrePersonnalise
+    ? localStorage.getItem("taille_cadre")
+    : null;
+
+if (contientCadrePersonnalise && (!photoCadre || !tailleCadre)) {
+    alert("Veuillez envoyer votre photo et choisir le format de votre cadre.");
+    return;
+}
+
+const donneesCommande = {
     nom,
     telephone,
     modeReception: mode,
     adresse,
     modePaiement: paiement,
-
-    photoPersonnaliseeUrl:
-        localStorage.getItem("photo_personnalisee") || null,
+    photoPersonnaliseeUrl: photoCadre,
+    tailleCadre: tailleCadre,
 
     produits: panier.map(produit => ({
         id: produit.id,
         quantite: produit.quantite
     }))
 };
-
     try {
 
         const reponse = await fetch("/api/commandes", {
@@ -185,6 +200,9 @@ formulaire.addEventListener("submit", async function(event) {
 
       localStorage.removeItem("panier");
 localStorage.removeItem("boutique_panier");
+
+localStorage.removeItem("photo_personnalisee");
+localStorage.removeItem("taille_cadre");
 
 alert(
     "Commande enregistrée avec succès !\n\n" +

@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | NAYORA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .connexion-card {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+        .logo {
+            color: #702d45;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .btn-nayora {
+            background: #702d45;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+        }
+        .btn-nayora:hover {
+            background: #542033;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="connexion-card">
+    <div class="text-center mb-4">
+        <div class="logo">NAYORA.</div>
+        <p class="text-muted">Connectez-vous à votre compte</p>
+    </div>
+
+    <form id="form-connexion">
+        <div class="mb-3">
+            <label class="form-label">Adresse e-mail</label>
+         <input type="email" id="email" name="email" class="form-control"
+       autocomplete="off" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+           <input type="password" id="motDePasse" name="motDePasse"
+       class="form-control" autocomplete="off" required>
+        </div>
+
+        <div id="message" class="mb-3"></div>
+
+        <button type="submit" class="btn btn-nayora w-100">
+            Se connecter
+        </button>
+    </form>
+
+    <p class="text-center mt-4">
+        Vous n'avez pas de compte ?
+        <a href="/inscription.html" style="color:#702d45;">Créer un compte</a>
+    </p>
+
+    <p class="text-center">
+        <a href="/" class="text-muted">Retour à l'accueil</a>
+    </p>
+</div>
+
+<script>
+document.getElementById("form-connexion").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const message = document.getElementById("message");
+    message.textContent = "Connexion en cours...";
+    message.className = "mb-3 text-muted";
+
+    try {
+        const reponse = await fetch("/api/connexion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                email: document.getElementById("email").value.trim(),
+                motDePasse: document.getElementById("motDePasse").value
+            })
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+            throw new Error(resultat.message || "Connexion impossible.");
+        }
+
+        const utilisateur = resultat.utilisateur;
+
+// Vider les champs après la connexion
+document.getElementById("email").value = "";
+document.getElementById("motDePasse").value = "";
+
+        if (utilisateur.role === "vendeur") {
+            window.location.href = "/vendeur.html";
+            return;
+        }
+
+       if (utilisateur.role === "client") {
+    window.location.href = "/";
+    return;
+}
+
+        throw new Error("Ce compte ne possède pas un rôle autorisé.");
+
+    } catch (erreur) {
+        message.textContent = erreur.message;
+        message.className = "mb-3 text-danger";
+    }
+});
+</script>
+
+</body>
+</html>

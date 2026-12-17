@@ -52,29 +52,40 @@
             <p class="text-muted">Connectez-vous pour gérer votre boutique.</p>
         </div>
 
-        <form id="formulaire-vendeur">
+        <form id="formulaire-vendeur" autocomplete="new-password">
 
-            <div class="mb-3">
-                <label for="email" class="form-label">Adresse email</label>
-                <input type="email" id="email" class="form-control"
-                       placeholder="votre@email.com" required>
-            </div>
+    <div class="mb-3">
+        <label for="email" class="form-label">Adresse email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="votre@email.com"
+            autocomplete="off"
+            required>
+    </div>
 
-            <div class="mb-3">
-                <label for="motDePasse" class="form-label">Mot de passe</label>
-                <input type="password" id="motDePasse" class="form-control"
-                       placeholder="Votre mot de passe" required>
-            </div>
+    <div class="mb-3">
+        <label for="motDePasse" class="form-label">Mot de passe</label>
+        <input
+            type="password"
+            id="motDePasse"
+            name="motDePasse"
+            class="form-control"
+            placeholder="Votre mot de passe"
+            autocomplete="new-password"
+            required>
+    </div>
 
-            <div id="message" class="mb-3 text-danger"></div>
+    <div id="message" class="mb-3 text-danger"></div>
 
-            <button type="submit" id="boutonConnexion"
-                    class="btn btn-nayora w-100 fw-bold py-2">
-                Se connecter
-            </button>
+    <button type="submit" id="boutonConnexion"
+            class="btn btn-nayora w-100 fw-bold py-2">
+        Se connecter
+    </button>
 
-        </form>
-
+</form>
     </div>
 
 </div>
@@ -114,11 +125,15 @@ formulaire.addEventListener("submit", async (e) => {
 
         const utilisateur = resultat.utilisateur || resultat;
 
-        if (utilisateur.role && utilisateur.role !== "vendeur") {
-            throw new Error("Ce compte n'est pas un compte vendeur.");
-        }
+if (utilisateur.role && utilisateur.role !== "vendeur") {
+    throw new Error("Ce compte n'est pas un compte vendeur.");
+}
 
-        window.location.href = "/vendeur.html";
+// Vider les champs avant la redirection
+document.getElementById("email").value = "";
+document.getElementById("motDePasse").value = "";
+
+window.location.href = "/vendeur.html";
 
     } catch (erreur) {
         message.textContent = erreur.message;

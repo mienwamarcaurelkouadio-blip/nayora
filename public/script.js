@@ -1,18 +1,20 @@
 
 
 console.log("SCRIPT NAYORA ACTUEL CHARGÉ");
+
 /* =================================
    1. IDENTIFIER LA BOUTIQUE
 ================================= */
 
 const parametres = new URLSearchParams(window.location.search);
-const boutiqueId = parametres.get("id") || (window.location.pathname.endsWith("/moodies.html") ? "2" : null);
+const chemin = window.location.pathname.toLowerCase();
+
+const boutiqueId = parametres.get("id") ||
+    (chemin.endsWith("/moodies.html") ? "2" : null);
 
 let panier = JSON.parse(localStorage.getItem("panier")) || [];
 
 const listeProduits = document.getElementById("liste-produits");
-
-
 /* =================================
    2. AJOUTER AU PANIER
 ================================= */
@@ -74,9 +76,15 @@ async function chargerProduits() {
             throw new Error("Erreur de récupération des produits");
         }
 
-        const produits = await reponse.json();
+       const tousLesProduits = await reponse.json();
 
-        afficherProduits(produits);
+const produits = boutiqueId
+    ? tousLesProduits.filter(
+        produit => String(produit.boutique_id) === String(boutiqueId)
+      )
+    : tousLesProduits;
+
+afficherProduits(produits);
 
     } catch (erreur) {
 
@@ -194,14 +202,91 @@ async function chargerBoutique() {
 
         nom.textContent = boutique.nom;
 
+        // PERSONNALISATION DE LA BOUTIQUE
+const estAtelier = boutiqueId === "1";
+
+// Slogan principal
+const heroTag = document.querySelector(".hero-tag");
+
+// Titres et descriptions de la collection
+const labels = document.querySelectorAll(".section-label");
+const titres = document.querySelectorAll(".section-title");
+const descriptions = document.querySelectorAll(".section-description");
+
+// Pied de page
+const footerTitre = document.querySelector("footer h5");
+const footerDescription = document.querySelector("footer p");
+
+if (heroTag) {
+    heroTag.textContent = boutique.slogan ||
+        (estAtelier
+            ? "DES SOUVENIRS QUI RESTENT"
+            : "BIENVENUE DANS NOTRE BOUTIQUE");
+}
+
+if (!estAtelier) {
+    if (labels[1]) labels[1].textContent = "Nos produits";
+
+    if (titres[1]) {
+        titres[1].textContent = "Découvrez nos produits";
+    }
+
+    if (descriptions[1]) {
+        descriptions[1].textContent =
+            boutique.description || "Découvrez les produits proposés par cette boutique.";
+    }
+}
+
+if (footerTitre) {
+    footerTitre.textContent = boutique.nom;
+}
+
+if (footerDescription) {
+    footerDescription.textContent = estAtelier
+        ? "Chaque image raconte une histoire. Gardez-la précieusement."
+        : "Merci de faire confiance à " + boutique.nom + ".";
+}
+
+
         document.getElementById("boutique-description").textContent =
             boutique.description || "Bienvenue dans notre boutique.";
 
         const logo = document.getElementById("boutique-logo");
 
-        if (boutique.logo) {
-            logo.src = boutique.logo;
-        }
+// Réserver le décor Atelier à la boutique n°1
+document.body.classList.toggle("boutique-atelier", boutiqueId === "1");
+
+// Afficher le logo correspondant à la boutique
+if (logo) {
+    if (boutique.logo) {
+        logo.src = boutique.logo;
+        logo.style.display = "inline-block";
+    } else if (boutiqueId === "1") {
+        logo.src = "logo atelier 2.jpeg";
+        logo.style.display = "inline-block";
+    } else {
+        logo.removeAttribute("src");
+        logo.style.display = "none";
+    }
+}
+
+// Afficher l'image de couverture personnalisée
+const hero = document.querySelector(".boutique-hero");
+
+if (hero && boutique.image_couverture) {
+    hero.style.backgroundImage = `
+        linear-gradient(
+            110deg,
+            rgba(35, 12, 23, .75),
+            rgba(75, 25, 45, .45),
+            rgba(35, 12, 23, .75)
+        ),
+        url("${boutique.image_couverture}")
+    `;
+    hero.style.backgroundSize = "cover";
+    hero.style.backgroundPosition = "center";
+    hero.style.backgroundRepeat = "no-repeat";
+}
 
         document.title = boutique.nom + " | NAYORA";
 
@@ -245,7 +330,7 @@ const apercuPhoto = document.getElementById("apercu-photo");
 const boutonPhoto = document.getElementById("bouton-envoyer-photo");
 const messagePhoto = document.getElementById("message-photo");
 
-if (boutiqueId === "1" && sectionPhoto) {
+if (["1", "30001"].includes(boutiqueId) && sectionPhoto) {
     sectionPhoto.style.display = "block";
 }
 
@@ -280,7 +365,7 @@ if (inputPhoto) {
 
 if (boutonPhoto) {
 
-   
+
 boutonPhoto.addEventListener("click", async () => {
 
     console.log("BOUTON PHOTO CLIQUÉ");
@@ -313,6 +398,7 @@ boutonPhoto.addEventListener("click", async () => {
         }
 
         localStorage.setItem("photo_personnalisee", resultat.photoUrl);
+        choixTailleCadre.style.display = "block";
 
         messagePhoto.textContent = "Photo envoyée avec succès ! Vous pouvez choisir votre cadre.";
         messagePhoto.style.color = "green";
@@ -332,5 +418,94 @@ boutonPhoto.addEventListener("click", async () => {
     }
 
 });
-    
+
+}
+
+// =================================
+// CHOIX DE LA TAILLE DU CADRE
+// =================================
+
+const choixTailleCadre = document.getElementById("choix-taille-cadre");
+const messageTailleCadre = document.getElementById("message-taille-cadre");
+const boutonsCadre = document.querySelectorAll(".choix-cadre");
+
+const boutonAjouterCadre = document.getElementById("ajouter-cadre-personnalise");
+const affichagePrixCadre = document.getElementById("prix-cadre");
+
+const prixFormats = {
+    A4: 7500,
+    A3: 10000,
+    A2: 18000
+};
+
+if (boutonsCadre.length > 0) {
+
+    boutonsCadre.forEach(bouton => {
+
+        bouton.addEventListener("click", () => {
+
+            const taille = bouton.dataset.taille;
+
+            localStorage.setItem("taille_cadre", taille);
+            if (affichagePrixCadre) {
+    affichagePrixCadre.textContent =
+        prixFormats[taille].toLocaleString("fr-FR") + " FCFA";
+}
+
+if (boutonAjouterCadre) {
+    boutonAjouterCadre.disabled = false;
+}
+
+            boutonsCadre.forEach(b => {
+                b.classList.remove("btn-dark");
+                b.classList.add("btn-outline-dark");
+            });
+
+            bouton.classList.remove("btn-outline-dark");
+            bouton.classList.add("btn-dark");
+
+            messageTailleCadre.textContent =
+                `Vous avez choisi le format ${taille}.`;
+
+            messageTailleCadre.style.color = "green";
+
+        });
+
+    });
+
+}
+
+// =================================
+// AJOUTER LE CADRE PERSONNALISÉ AU PANIER
+// =================================
+
+if (boutonAjouterCadre) {
+
+    boutonAjouterCadre.addEventListener("click", () => {
+
+        const photo = localStorage.getItem("photo_personnalisee");
+        const taille = localStorage.getItem("taille_cadre");
+
+        if (!photo) {
+            alert("Veuillez d'abord envoyer votre photo.");
+            return;
+        }
+
+        if (!taille || !prixFormats[taille]) {
+            alert("Veuillez choisir la taille de votre cadre.");
+            return;
+        }
+
+        const prix = prixFormats[taille];
+
+        const produitCadreId = boutiqueId === "30001" ? 120005 : 30005;
+
+ajouterAuPanier(
+    produitCadreId,
+    `Cadre photo personnalisé ${taille}`,
+    prix
+);
+        boutonAjouterCadre.textContent = "Cadre ajouté au panier";
+    });
+
 }

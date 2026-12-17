@@ -72,6 +72,12 @@
     align-items: center;
     justify-content: center;
 
+    background: linear-gradient(135deg, #392B30, #702D45);
+
+    perspective: 1200px;
+}
+
+body.boutique-atelier .boutique-hero {
     background:
         linear-gradient(
             110deg,
@@ -80,8 +86,6 @@
             rgba(35, 12, 23, .78)
         ),
         url("hero-atelier.jpeg") center/cover no-repeat;
-
-    perspective: 1200px;
 }
 
 /* Lumière animée en arrière-plan */
@@ -486,6 +490,41 @@
             </button>
 
             <p id="message-photo" class="mt-3 mb-0"></p>
+            <div id="choix-taille-cadre" class="mt-4" style="display:none;">
+
+    <h5 class="mb-3">Choisissez la taille de votre cadre</h5>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+
+        <button type="button" class="btn btn-outline-dark choix-cadre" data-taille="A4">
+            A4
+        </button>
+
+        <button type="button" class="btn btn-outline-dark choix-cadre" data-taille="A3">
+            A3
+        </button>
+
+        <button type="button" class="btn btn-outline-dark choix-cadre" data-taille="A2">
+            A2
+        </button>
+
+    </div>
+
+    <p id="message-taille-cadre" class="mt-3 mb-0"></p>
+    <div class="mt-3">
+    <p id="prix-cadre" class="fw-bold mb-3"></p>
+
+    <button
+        type="button"
+        id="ajouter-cadre-personnalise"
+        class="btn btn-contact"
+        disabled
+    >
+        Ajouter mon cadre au panier
+    </button>
+</div>
+
+</div>
 
         </div>
     </div>

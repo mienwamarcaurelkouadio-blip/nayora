@@ -294,7 +294,7 @@ async function chargerCommandes() {
 
             tableCommandes.innerHTML = `
                 <tr>
-                    <td colspan="7" class="text-center">
+                    <td colspan="8" class="text-center">
                         Aucune commande trouvée.
                     </td>
                 </tr>
@@ -310,6 +310,18 @@ async function chargerCommandes() {
 
                 const date = new Date(commande.date_commande)
                     .toLocaleString("fr-FR");
+
+                    const personnalisation = commande.photo_personnalisee_url
+    ? `
+        <a href="${commande.photo_personnalisee_url}" target="_blank" rel="noopener">
+            <img src="${commande.photo_personnalisee_url}"
+                 alt="Photo du client"
+                 style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
+        </a>
+        <br>
+        <strong>Cadre ${commande.taille_cadre || "Non précisé"}</strong>
+      `
+    : "Aucune";
 
                 const options = [
                     "En attente",
@@ -348,10 +360,11 @@ function obtenirCouleurStatut(statut) {
 
                         <td>${produits}</td>
 
-                        <td>
-                            <strong>${commande.total} FCFA</strong>
-                        </td>
+<td>${personnalisation}</td>
 
+<td>
+    <strong>${commande.total} FCFA</strong>
+</td>
                         <td>${commande.mode_reception}</td>
 
                         <td>${date}</td>
@@ -362,9 +375,8 @@ function obtenirCouleurStatut(statut) {
         style="background-color: ${obtenirCouleurStatut(commande.statut)}; color: #212529;"
         data-id="${commande.id}">
         ${menuStatut}
-    </select>
+   </select>
 </td>
-                        </td>
                     </tr>
                 `;
 
@@ -746,3 +758,56 @@ document.getElementById("btn-page-suivante")
         chargerCommandes();
 
     });
+
+
+/* =================================
+   AJOUTER UN PRODUIT (ADMIN)
+================================= */
+
+if (formulaire) {
+    formulaire.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const nom = document.getElementById("nom").value.trim();
+        const prix = document.getElementById("prix").value;
+        const description = document.getElementById("description").value.trim();
+        const image = document.getElementById("image").value.trim();
+        const stock = document.getElementById("stock").value;
+
+        message.textContent = "Ajout du produit en cours...";
+        message.className = "mt-3 mb-0 text-info";
+
+        try {
+            const reponse = await fetch("/api/produits", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nom,
+                    prix,
+                    description,
+                    image,
+                    stock
+                })
+            });
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok) {
+                throw new Error(resultat.message || "Erreur lors de l'ajout.");
+            }
+
+            message.textContent = resultat.message || "Produit ajouté avec succès !";
+            message.className = "mt-3 mb-0 text-success";
+
+            formulaire.reset();
+
+            await chargerProduits();
+
+        } catch (erreur) {
+            message.textContent = erreur.message;
+            message.className = "mt-3 mb-0 text-danger";
+        }
+    });
+}
