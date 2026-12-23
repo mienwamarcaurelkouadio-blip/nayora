@@ -1,0 +1,11 @@
+
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin-nayora.html
+Disallow: /connexion
+
+Sitemap: https://nayora-sx1w.onrender.com/sitemap.xml
