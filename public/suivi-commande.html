@@ -348,6 +348,25 @@
                 Number(commande.total).toLocaleString("fr-FR") + " FCFA";
 
             infos.append(titre, client, statut, total);
+            if (commande.mode_paiement === "Wave" && commande.numero_wave) {
+    const paiementWave = document.createElement("div");
+
+    paiementWave.className = "alert alert-info mt-3";
+
+    paiementWave.innerHTML = `
+        <h5 class="fw-bold">Paiement Wave</h5>
+        <p>Montant à transférer :</p>
+        <h4>${Number(commande.total).toLocaleString("fr-FR")} FCFA</h4>
+        <p>Numéro destinataire :</p>
+        <h5 class="fw-bold">${commande.numero_wave}</h5>
+        <p class="mb-0">
+            Après le transfert, conservez votre référence de transaction.
+            Votre paiement sera vérifié manuellement.
+        </p>
+    `;
+
+    infos.appendChild(paiementWave);
+}
             resultat.appendChild(infos);
 
             afficherProgression(commande.statut);

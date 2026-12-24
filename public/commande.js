@@ -12,6 +12,30 @@ let panier = JSON.parse(localStorage.getItem("panier")) || [];
 
 const formulaire = document.getElementById("formulaire-commande");
 
+// =================================
+// AFFICHAGE DES INFORMATIONS WAVE
+// =================================
+
+const modePaiement = document.getElementById("mode-paiement");
+
+// Wave disponible uniquement pour Atelier des Souvenirs
+const parametres = new URLSearchParams(window.location.search);
+const boutiqueId = parametres.get("boutique_id") || parametres.get("id") || "1";
+
+const optionWave = modePaiement?.querySelector('option[value="Wave"]');
+
+if (optionWave && boutiqueId !== "1") {
+    optionWave.disabled = true;
+}
+const infosWave = document.getElementById("infos-wave");
+
+if (modePaiement && infosWave) {
+    modePaiement.addEventListener("change", function () {
+        infosWave.style.display =
+            modePaiement.value === "Wave" ? "block" : "none";
+    });
+}
+
 /* =================================
    AFFICHER LE RÉCAPITULATIF
 ================================= */
@@ -174,6 +198,19 @@ const donneesCommande = {
         quantite: produit.quantite
     }))
 };
+
+const modePaiement = document.getElementById("mode-paiement")?.value;
+
+const referenceWave = document.getElementById("reference-paiement")?.value.trim() || "";
+
+if (modePaiement === "Wave" && !referenceWave) {
+    alert("Veuillez saisir la référence de votre transfert Wave.");
+    return;
+}
+
+donneesCommande.reference_paiement = modePaiement === "Wave"
+    ? referenceWave
+    : null;
     try {
 
         const reponse = await fetch("/api/commandes", {
@@ -222,4 +259,18 @@ window.location.href =
 
     }
 
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const modePaiement = document.getElementById("mode-paiement");
+    const referenceWave = document.getElementById("reference-wave-client");
+
+    function afficherReferenceWave() {
+        referenceWave.style.display =
+            modePaiement.value === "Wave" ? "block" : "none";
+    }
+
+    afficherReferenceWave();
+
+    modePaiement.addEventListener("change", afficherReferenceWave);
 });

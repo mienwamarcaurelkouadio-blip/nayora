@@ -135,7 +135,7 @@ async function chargerCommandes() {
     const filtre = document.getElementById("filtre-boutique-commandes");
 
     tableau.innerHTML = `
-        <tr><td colspan="7" class="text-center">Chargement...</td></tr>
+        <tr><td colspan="8" class="text-center">Chargement...</td></tr>
     `;
 
     try {
@@ -181,7 +181,7 @@ async function chargerCommandes() {
         if (!commandesAffichees.length) {
             tableau.innerHTML = `
                 <tr>
-                    <td colspan="7" class="text-center">
+                    <td colspan="8" class="text-center">
                         Aucune commande pour cette boutique.
                     </td>
                 </tr>
@@ -217,6 +217,33 @@ async function chargerCommandes() {
                 `
                 : "Aucune personnalisation";
 
+                const paiement = `
+    <div><strong>${echapperHTML(commande.mode_paiement || "Non précisé")}</strong></div>
+    <div class="small">
+        Statut : ${echapperHTML(commande.statut_paiement || "Non requis")}
+    </div>
+    ${
+        commande.mode_paiement === "Wave"
+        ? `
+            <div class="small">
+                Référence : ${echapperHTML(commande.reference_paiement || "Non renseignée")}
+            </div>
+            ${
+                commande.statut_paiement === "À vérifier"
+                ? `
+                    <button
+                        class="btn btn-success btn-sm mt-2"
+                        onclick="confirmerPaiement(${Number(commande.id)})">
+                        Confirmer le paiement
+                    </button>
+                `
+                : ""
+            }
+        `
+        : ""
+    }
+`;
+
             tableau.innerHTML += `
                 <tr>
                     <td>#${commande.id}</td>
@@ -226,7 +253,8 @@ async function chargerCommandes() {
                     </td>
                     <td>${echapperHTML(commande.telephone)}</td>
                     <td>${Number(commande.total || 0).toLocaleString("fr-FR")} F</td>
-                    <td>${echapperHTML(commande.statut)}</td>
+<td>${paiement}</td>
+<td>${echapperHTML(commande.statut)}</td>
                     <td>${personnalisation}</td>
                     <td>${commande.date_commande
                         ? new Date(commande.date_commande).toLocaleDateString("fr-FR")
@@ -239,7 +267,7 @@ async function chargerCommandes() {
 
         tableau.innerHTML = `
             <tr>
-                <td colspan="7" class="text-center text-danger">
+                <td colspan="8" class="text-center text-danger">
                     ${echapperHTML(erreur.message)}
                 </td>
             </tr>
@@ -484,3 +512,24 @@ async function initialiserDashboard() {
 }
 
 initialiserDashboard();
+async function confirmerPaiement(id) {
+
+    const confirmation = confirm(
+        "As-tu vérifié dans ton application Wave que l'argent est réellement arrivé ?"
+    );
+
+    if (!confirmation) return;
+
+    try {
+        const resultat = await requete(`/api/commandes/${id}/paiement`, {
+            method: "PUT"
+        });
+
+        afficherMessage(resultat.message, "success");
+
+        await chargerCommandes();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "danger");
+    }
+}

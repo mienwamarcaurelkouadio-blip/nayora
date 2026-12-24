@@ -1098,15 +1098,16 @@ app.delete("/api/vendeur/produits/:id", verifierVendeur, (req, res) => {
 
 app.post("/api/commandes", (req, res) => {
 
-    const {
+   const {
     nom,
     telephone,
     modeReception,
     adresse,
     modePaiement,
     produits,
-photoPersonnaliseeUrl,
-tailleCadre
+    photoPersonnaliseeUrl,
+    tailleCadre,
+    reference_paiement: referencePaiement
 } = req.body;
     if (
         !nom?.trim() ||
@@ -1120,6 +1121,12 @@ tailleCadre
             message: "Informations de commande invalides."
         });
     }
+
+    if (modePaiement === "Wave" && !referencePaiement?.trim()) {
+    return res.status(400).json({
+        message: "Veuillez renseigner la référence de votre paiement Wave."
+    });
+}
 
     if (
         modeReception === "Livraison à domicile" &&
@@ -1269,15 +1276,25 @@ if (
                         : "";
 
                 // Enregistrer la commande
-               const sqlCommande = `
+              const sqlCommande = `
     INSERT INTO commandes
-    (nom_client, telephone, adresse, total,
-     mode_reception, mode_paiement,
-     photo_personnalisee_url, taille_cadre)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    (
+        nom_client,
+        telephone,
+        adresse,
+        total,
+        mode_reception,
+        mode_paiement,
+        photo_personnalisee_url,
+        taille_cadre,
+        reference_paiement,
+        statut_paiement
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `;
 
                const resultatCommande = await executer(sqlCommande, [
+    
     nom.trim(),
     telephone.trim(),
     adresseFinale,
@@ -1285,8 +1302,11 @@ if (
     modeReception,
     modePaiement,
     photoPersonnaliseeUrl || null,
-    tailleCadre || null
+    tailleCadre || null,
+    modePaiement === "Wave" ? referencePaiement.trim() : null,
+    modePaiement === "Wave" ? "À vérifier" : "Non requis"
 ]);
+
 
                 const commandeId = resultatCommande.insertId;
 
@@ -1428,8 +1448,12 @@ app.get("/api/commandes", verifierAdmin, (req, res) => {
                     statut: ligne.statut,
                     date_commande: ligne.date_commande,
                     mode_reception: ligne.mode_reception,
-                    mode_paiement: ligne.mode_paiement,
-                    photo_personnalisee_url: ligne.photo_personnalisee_url,
+mode_paiement: ligne.mode_paiement,
+reference_paiement: ligne.reference_paiement,
+statut_paiement: ligne.statut_paiement,
+date_paiement: ligne.date_paiement,
+date_verification: ligne.date_verification,
+photo_personnalisee_url: ligne.photo_personnalisee_url,
                     taille_cadre: ligne.taille_cadre,
                     produits: []
                 };
@@ -1583,7 +1607,45 @@ produits: []
 // =================================
 // MODIFIER LE STATUT D'UNE COMMANDE
 // =================================
+app.put("/api/commandes/:id/paiement", verifierAdmin, async (req, res) => {
 
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Identifiant de commande invalide."
+        });
+    }
+
+    try {
+        const [resultat] = await connexion.promise().query(
+            `UPDATE commandes
+             SET statut_paiement = 'Payé',
+                 date_verification = NOW()
+             WHERE id = ?
+             AND mode_paiement = 'Wave'
+             AND statut_paiement = 'À vérifier'`,
+            [id]
+        );
+
+        if (resultat.affectedRows === 0) {
+            return res.status(400).json({
+                message: "Commande introuvable ou paiement déjà traité."
+            });
+        }
+
+        res.json({
+            message: "Paiement Wave confirmé avec succès."
+        });
+
+    } catch (erreur) {
+        console.error("Erreur confirmation Wave :", erreur);
+
+        res.status(500).json({
+            message: "Impossible de confirmer le paiement."
+        });
+    }
+});
 
 app.put("/api/commandes/:id/statut", verifierAdmin, async (req, res) => {
 
@@ -1910,17 +1972,27 @@ app.post("/api/suivi-commande", (req, res) => {
     }
 
     const sql = `
-        SELECT
-            id,
-            nom_client,
-            telephone,
-            statut,
-            total,
-            date_commande,
-            mode_reception
-        FROM commandes
-        WHERE id = ? AND telephone = ?
-    `;
+    SELECT
+        c.id,
+        c.nom_client,
+        c.telephone,
+        c.statut,
+        c.total,
+        c.date_commande,
+        c.mode_reception,
+        c.mode_paiement,
+        CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM commandes_boutiques cb
+                WHERE cb.commande_id = c.id
+                AND cb.boutique_id = 1
+            ) THEN 1
+            ELSE 0
+        END AS atelier_souvenirs
+    FROM commandes c
+    WHERE c.id = ? AND c.telephone = ?
+`;
 
     connexion.query(
         sql,
@@ -1941,7 +2013,16 @@ app.post("/api/suivi-commande", (req, res) => {
                 });
             }
 
-            res.json(resultats[0]);
+           const commande = resultats[0];
+
+res.json({
+    ...commande,
+    numero_wave:
+        commande.mode_paiement === "Wave" &&
+        Number(commande.atelier_souvenirs) === 1
+            ? process.env.WAVE_NUMERO
+            : null
+});
         }
     );
 });

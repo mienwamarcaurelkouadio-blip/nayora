@@ -283,21 +283,43 @@
 
                                 <div class="mb-4">
 
-                                    <label for="mode-paiement" class="form-label fw-semibold">
-                                        Moyen de paiement
-                                    </label>
+                                   <label for="mode-paiement" class="form-label fw-semibold">
+    Moyen de paiement
+</label>
 
-                                    <select class="form-select" id="mode-paiement" required>
-
-                                        <option value="Espèces">Espèces</option>
-
-                                        <option value="Wave bientôt disponible" disabled>
-                                            Wave (bientôt disponible)
-                                        </option>
-
-                                    </select>
-
+<select class="form-select" id="mode-paiement" required>
+    <option value="Espèces">Espèces</option>
+    <option value="Wave">Wave</option>
+</select>
                                 </div>
+
+                                <div id="infos-wave" class="alert alert-info mt-3" style="display: none;">
+    <h5>Paiement par Wave</h5>
+    <p>Effectuez le transfert sur le numéro Wave indiqué ci-dessous.</p>
+    <p><strong>Numéro Wave :</strong> <span id="numero-wave">À CONFIGURER</span></p>
+    <p>Votre commande restera en attente jusqu'à la vérification du paiement.</p>
+</div>
+
+
+<div id="reference-wave-client" class="mb-4" style="display: none;">
+
+    <label for="reference-paiement" class="form-label fw-semibold">
+        Référence de la transaction Wave
+    </label>
+
+    <input
+        type="text"
+        class="form-control"
+        id="reference-paiement"
+        placeholder="Ex : référence de votre transfert"
+        maxlength="100"
+    >
+
+    <small class="form-text text-muted">
+        Après ton transfert, saisis ici la référence indiquée dans Wave.
+    </small>
+
+</div>
 
                                 <button type="submit"
                                     class="btn btn-nayora w-100 py-3 fw-bold">
