@@ -198,7 +198,7 @@ app.post("/api/upload-photo", upload.single("photo"), async (req, res) => {
 // ENVOI DES IMAGES DES PRODUITS
 // =================================
 
-app.post("/api/upload-produit", upload.single("photo"), async (req, res) => {
+app.post("/api/upload-produit", verifierVendeur, upload.single("photo"), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({

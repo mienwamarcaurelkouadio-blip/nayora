@@ -130,6 +130,11 @@ document.getElementById("contenu-panier").addEventListener("click", function(eve
     // Enregistrer les modifications
     localStorage.setItem("panier", JSON.stringify(panier));
 
+    // Panier vidé : libérer la boutique pour pouvoir commander ailleurs
+    if (panier.length === 0) {
+        localStorage.removeItem("boutique_panier");
+    }
+
     // Actualiser l'affichage
     afficherPanier();
 

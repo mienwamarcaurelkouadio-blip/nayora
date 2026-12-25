@@ -21,6 +21,14 @@ const listeProduits = document.getElementById("liste-produits");
 
 function ajouterAuPanier(id, nom, prix) {
 
+    // Relire le panier : il a pu changer sur une autre page ou un autre onglet
+    panier = JSON.parse(localStorage.getItem("panier")) || [];
+
+    // Un panier vide n'appartient à aucune boutique
+    if (panier.length === 0) {
+        localStorage.removeItem("boutique_panier");
+    }
+
     if (boutiqueId) {
 
         const panierBoutique = localStorage.getItem("boutique_panier");
@@ -84,7 +92,7 @@ const produits = boutiqueId
       )
     : tousLesProduits;
 
-afficherProduits(produits);
+initialiserOutils(produits);
 
     } catch (erreur) {
 
@@ -100,10 +108,104 @@ afficherProduits(produits);
 
 
 /* =================================
+   RECHERCHE, TRI ET FAVORIS
+================================= */
+
+// Les favoris sont gardés dans le navigateur du client
+function lireFavoris() {
+    return JSON.parse(localStorage.getItem("favoris")) || [];
+}
+
+function basculerFavori(id) {
+    const favoris = lireFavoris();
+    const nouveaux = favoris.includes(id)
+        ? favoris.filter(favori => favori !== id)
+        : [...favoris, id];
+
+    localStorage.setItem("favoris", JSON.stringify(nouveaux));
+}
+
+// Ignore les majuscules et les accents : "crepe" trouve "Crêpe"
+function normaliser(texte) {
+    return String(texte || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+}
+
+function initialiserOutils(produits) {
+
+    if (produits.length === 0) {
+        afficherProduits(produits);
+        return;
+    }
+
+    const outils = document.createElement("div");
+    outils.className = "row g-2 mb-4";
+    outils.innerHTML = `
+        <div class="col-md-6">
+            <input type="search" class="form-control" id="recherche-produit"
+                   placeholder="Rechercher un produit" aria-label="Rechercher un produit">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="tri-produit" aria-label="Trier les produits">
+                <option value="">Trier par</option>
+                <option value="croissant">Prix croissant</option>
+                <option value="decroissant">Prix décroissant</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="button" class="btn btn-outline-secondary w-100"
+                    id="filtre-favoris" aria-pressed="false">♡ Mes favoris</button>
+        </div>
+    `;
+    listeProduits.before(outils);
+
+    const recherche = outils.querySelector("#recherche-produit");
+    const tri = outils.querySelector("#tri-produit");
+    const filtre = outils.querySelector("#filtre-favoris");
+    let favorisSeulement = false;
+
+    function actualiser() {
+        const terme = normaliser(recherche.value.trim());
+        const favoris = lireFavoris();
+
+        const resultats = produits.filter(produit =>
+            normaliser(produit.nom + " " + (produit.description || "")).includes(terme) &&
+            (!favorisSeulement || favoris.includes(Number(produit.id)))
+        );
+
+        if (tri.value) {
+            const sens = tri.value === "croissant" ? 1 : -1;
+            resultats.sort((a, b) => sens * (Number(a.prix) - Number(b.prix)));
+        }
+
+        afficherProduits(resultats, actualiser);
+
+        if (resultats.length === 0) {
+            listeProduits.innerHTML =
+                '<div class="col-12 text-center"><p>Aucun produit trouvé.</p></div>';
+        }
+    }
+
+    recherche.addEventListener("input", actualiser);
+    tri.addEventListener("change", actualiser);
+    filtre.addEventListener("click", () => {
+        favorisSeulement = !favorisSeulement;
+        filtre.classList.toggle("active", favorisSeulement);
+        filtre.setAttribute("aria-pressed", String(favorisSeulement));
+        actualiser();
+    });
+
+    actualiser();
+}
+
+
+/* =================================
    4. AFFICHER LES PRODUITS
 ================================= */
 
-function afficherProduits(produits) {
+function afficherProduits(produits, actualiser) {
 
     listeProduits.innerHTML = "";
 
@@ -140,6 +242,8 @@ function afficherProduits(produits) {
 
                     <h5 class="text-warning prix-produit"></h5>
 
+                    <button type="button" class="btn btn-link bouton-favori d-block mx-auto mb-2"></button>
+
                     <button class="btn btn-warning bouton-panier">
                         Ajouter au panier
                     </button>
@@ -156,6 +260,14 @@ function afficherProduits(produits) {
 
         carte.querySelector(".prix-produit").textContent =
             Number(produit.prix).toLocaleString("fr-FR") + " FCFA";
+
+        const favori = carte.querySelector(".bouton-favori");
+        const estFavori = lireFavoris().includes(Number(produit.id));
+        favori.textContent = estFavori ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris";
+        favori.addEventListener("click", () => {
+            basculerFavori(Number(produit.id));
+            actualiser?.();
+        });
 
         const bouton = carte.querySelector(".bouton-panier");
 

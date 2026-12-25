@@ -1,3 +1,14 @@
+// Affiche les textes saisis par les utilisateurs sans les exécuter
+function echapperHTML(valeur) {
+    return String(valeur ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[caractere]));
+}
+
 
 /* =================================
    1. RECUPERER LES ELEMENTS HTML
@@ -56,15 +67,19 @@ async function chargerProduits() {
 
                     <td>
                         <img
-                            src="/${encodeURIComponent(produit.image)}"
-                            alt="${produit.nom}"
+                            src="${echapperHTML(
+                                String(produit.image).startsWith("https://")
+                                    ? produit.image
+                                    : "/" + encodeURIComponent(produit.image)
+                            )}"
+                            alt="${echapperHTML(produit.nom)}"
                             width="55"
                             height="55"
                             style="object-fit:cover;border-radius:8px;"
                         >
                     </td>
 
-                    <td>${produit.nom}</td>
+                    <td>${echapperHTML(produit.nom)}</td>
 
                     <td>${produit.prix} FCFA</td>
 
@@ -305,7 +320,7 @@ async function chargerCommandes() {
             commandes.forEach(commande => {
 
                 const produits = commande.produits.map(produit =>
-                    `${produit.nom} x ${produit.quantite}`
+                    `${echapperHTML(produit.nom)} x ${produit.quantite}`
                 ).join("<br>");
 
                 const date = new Date(commande.date_commande)
@@ -313,13 +328,13 @@ async function chargerCommandes() {
 
                     const personnalisation = commande.photo_personnalisee_url
     ? `
-        <a href="${commande.photo_personnalisee_url}" target="_blank" rel="noopener">
-            <img src="${commande.photo_personnalisee_url}"
+        <a href="${echapperHTML(commande.photo_personnalisee_url)}" target="_blank" rel="noopener">
+            <img src="${echapperHTML(commande.photo_personnalisee_url)}"
                  alt="Photo du client"
                  style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
         </a>
         <br>
-        <strong>Cadre ${commande.taille_cadre || "Non précisé"}</strong>
+        <strong>Cadre ${echapperHTML(commande.taille_cadre || "Non précisé")}</strong>
       `
     : "Aucune";
 
@@ -354,8 +369,8 @@ function obtenirCouleurStatut(statut) {
                         <td>#${commande.id}</td>
 
                         <td>
-                            <strong>${commande.nom_client}</strong><br>
-                            <small>${commande.telephone}</small>
+                            <strong>${echapperHTML(commande.nom_client)}</strong><br>
+                            <small>${echapperHTML(commande.telephone)}</small>
                         </td>
 
                         <td>${produits}</td>
