@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Atelier des Souvenirs | NAYORA</title>
+    <title>Boutique | NAYORA</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style-moodies-3d.css">
@@ -393,9 +393,16 @@ body.boutique-atelier .boutique-hero {
         }
     </style>
 <link rel="stylesheet" href="/photos-entieres.css">
+<style>
+    /* Textes masqués jusqu'à l'arrivée des informations de la bonne boutique */
+    body.chargement :is(.hero-content, .products-section .section-label,
+        .products-section .section-title, .products-section .section-description, footer) {
+        visibility: hidden;
+    }
+</style>
 </head>
 
-<body>
+<body class="chargement">
 <script>
     // Graduation Souvenirs (boutique 30001) : photos affichées en entier
     if ((window.BOUTIQUE_ID || new URLSearchParams(location.search).get("id")) === "30001") {
@@ -434,7 +441,7 @@ body.boutique-atelier .boutique-hero {
                     <img
     id="boutique-logo"
     src="logo atelier 2.jpeg"
-    alt="Logo Atelier des Souvenirs"
+    alt="Logo de la boutique"
     class="rounded-circle mb-3"
 >
                 </div>

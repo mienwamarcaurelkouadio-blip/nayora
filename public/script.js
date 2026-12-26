@@ -181,12 +181,30 @@ function afficherProduits(produits) {
    5. CHARGER LES INFORMATIONS BOUTIQUE
 ================================= */
 
+// Bouton WhatsApp : visible seulement si le vendeur a enregistré un numéro
+function afficherContact(numero) {
+    const contact = document.getElementById("boutique-contact");
+    let telephone = String(numero || "").replace(/\D/g, "").replace(/^00/, "");
+
+    if (!contact || !telephone) return;
+
+    // WhatsApp exige l'indicatif du pays. Un numéro ivoirien a 10 chiffres :
+    // on ajoute 225. Plus long, il contient déjà son indicatif.
+    if (telephone.length === 10) telephone = "225" + telephone;
+
+    contact.href = `https://wa.me/${telephone}`;
+    contact.hidden = false;
+}
+
 async function chargerBoutique() {
 
     const nom = document.getElementById("boutique-nom");
 
     // Ne rien faire sur index.html
-    if (!boutiqueId || !nom) return;
+    if (!boutiqueId) {
+        document.body.classList.remove("chargement");
+        return;
+    }
 
     try {
 
@@ -199,6 +217,11 @@ async function chargerBoutique() {
         }
 
         const boutique = await reponse.json();
+
+        afficherContact(boutique.telephone);
+
+        // La page Moodies a ses propres textes
+        if (!nom) return;
 
         nom.textContent = boutique.nom;
 
@@ -290,28 +313,19 @@ if (hero && boutique.image_couverture) {
 
         document.title = boutique.nom + " | NAYORA";
 
-        const contact = document.getElementById("boutique-contact");
-
-        if (boutique.telephone) {
-
-            let telephone = boutique.telephone.replace(/\D/g, "").replace(/^00/, "");
-
-            // WhatsApp exige l'indicatif du pays. Un numéro ivoirien a 10 chiffres :
-            // on ajoute 225. Plus long, il contient déjà son indicatif.
-            if (telephone.length === 10) telephone = "225" + telephone;
-
-            contact.href = `https://wa.me/${telephone}`;
-            contact.hidden = false;
-        }
-
     } catch (erreur) {
 
         console.error("Erreur boutique :", erreur);
+
+        if (!nom) return;
 
         nom.textContent = "Boutique introuvable";
 
         document.getElementById("boutique-description").textContent =
             "Impossible de récupérer les informations de cette boutique.";
+
+    } finally {
+        document.body.classList.remove("chargement");
     }
 }
 

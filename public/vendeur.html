@@ -1044,6 +1044,15 @@ body {
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="personnalisation-telephone">Numéro WhatsApp</label>
+                <input type="tel" id="personnalisation-telephone"
+                       class="form-control" placeholder="Ex : 07 01 02 03 04">
+                <small class="text-muted">
+                    Vos clients pourront vous écrire avec le bouton WhatsApp de votre boutique.
+                </small>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label">Slogan</label>
                 <input type="text" id="personnalisation-slogan"
                        class="form-control"
@@ -1325,6 +1334,9 @@ async function verifierSession() {
         // Préremplir le formulaire de personnalisation
         document.getElementById("personnalisation-nom").value =
             utilisateur.boutique_nom || "";
+
+        document.getElementById("personnalisation-telephone").value =
+            utilisateur.telephone || "";
 
         document.getElementById("personnalisation-slogan").value =
             utilisateur.boutique_slogan || "";
@@ -2607,6 +2619,11 @@ document.getElementById("form-personnalisation-boutique")
         donnees.append(
             "nom",
             document.getElementById("personnalisation-nom").value.trim()
+        );
+
+        donnees.append(
+            "telephone",
+            document.getElementById("personnalisation-telephone").value.trim()
         );
 
         donnees.append(

@@ -139,6 +139,9 @@ app.use("/api/vendeur", routesVendeurCommandes(connexion, verifierVendeur));
 // COULEURS ET STYLE DES BOUTIQUES
 app.use("/api", require("./routes-apparence")(connexion, verifierVendeur));
 
+// ACTIVITÉ RÉCENTE (notifications de l'administration)
+app.use("/api", require("./routes-activite")(connexion, verifierAdmin));
+
 // LIENS LISIBLES DES BOUTIQUES (le routeur est branché tout en bas du fichier)
 const liensBoutiques = require("./routes-liens")(connexion);
 
@@ -268,6 +271,16 @@ app.put(
                 });
             }
 
+            // Numéro WhatsApp : 10 chiffres, ou plus avec l'indicatif. Vide = pas de bouton.
+            const telephone = String(req.body.telephone ?? "").trim();
+            const chiffres = telephone.replace(/\D/g, "").length;
+
+            if (telephone && (chiffres < 10 || chiffres > 15 || telephone.length > 25)) {
+                return res.status(400).json({
+                    message: "Le numéro WhatsApp doit contenir au moins 10 chiffres."
+                });
+            }
+
             let logoUrl = null;
             let couvertureUrl = null;
 
@@ -287,6 +300,13 @@ app.put(
                 );
 
                 couvertureUrl = resultat.secure_url;
+            }
+
+            if (req.body.telephone !== undefined) {
+                await connexion.promise().query(
+                    "UPDATE utilisateurs SET telephone = ? WHERE id = ?",
+                    [telephone || null, vendeurId]
+                );
             }
 
             const sql = `
