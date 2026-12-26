@@ -790,6 +790,23 @@ body {
     
 
     
+    <div id="carte-lien" class="content-card mb-4" hidden>
+        <h5 id="titre-lien" class="mb-1">Le lien de votre boutique</h5>
+        <p class="text-muted mb-3">Partagez-le à vos clients : il ouvre directement votre boutique.</p>
+
+        <input type="text" id="lien-boutique" class="form-control mb-3" readonly
+               aria-label="Lien de votre boutique">
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="btn-copier-lien" class="btn btn-primary">Copier le lien</button>
+            <a id="btn-partager-whatsapp"
+               class="btn btn-success rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2"
+               target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp"></i> Partager sur WhatsApp
+            </a>
+        </div>
+    </div>
+
     <h5 class="fw-bold mb-3">Inventaire de votre boutique</h5>
 
     <div class="row g-3 mb-4">
@@ -1020,6 +1037,9 @@ body {
                 <label class="form-label">Nom de la boutique</label>
                 <input type="text" id="personnalisation-nom"
                        class="form-control" required>
+                <small class="text-muted">
+                    Le lien de votre boutique suit ce nom : si vous le changez, partagez le nouveau lien.
+                </small>
             </div>
 
             <div class="mb-3">
@@ -1310,6 +1330,8 @@ async function verifierSession() {
 
         document.getElementById("personnalisation-description").value =
             utilisateur.boutique_description || "";
+
+        afficherLien(utilisateur);
         return true;
 
     } catch (erreur) {
@@ -1318,6 +1340,52 @@ async function verifierSession() {
         return false;
     }
 }
+
+// =====================================
+// LIEN DE LA BOUTIQUE
+// =====================================
+
+function afficherLien(utilisateur) {
+    const carte = document.getElementById("carte-lien");
+
+    // Pas de lien si la boutique est suspendue
+    carte.hidden = !utilisateur.boutique_lien;
+    if (carte.hidden) return;
+
+    // location.origin : le lien restera bon si le site change d'adresse
+    const lien = `${location.origin}/${utilisateur.boutique_lien}`;
+
+    document.getElementById("lien-boutique").value = lien;
+    document.getElementById("btn-voir-boutique").href = lien;
+    document.getElementById("btn-partager-whatsapp").href =
+        "https://wa.me/?text=" + encodeURIComponent(
+            `Découvrez ma boutique ${utilisateur.boutique_nom} sur NAYORA : ${lien}`
+        );
+
+    // Le vendeur vient de créer sa boutique
+    if (new URLSearchParams(location.search).has("bienvenue")) {
+        document.getElementById("titre-lien").textContent =
+            "Félicitations, votre boutique est en ligne ! Voici son lien :";
+        history.replaceState(null, "", location.pathname); // pas de répétition au rechargement
+    }
+}
+
+document.getElementById("btn-copier-lien").addEventListener("click", async evenement => {
+    const bouton = evenement.currentTarget;
+    const champ = document.getElementById("lien-boutique");
+    let copie = true;
+
+    try {
+        await navigator.clipboard.writeText(champ.value);
+    } catch {
+        // Certains navigateurs intégrés aux applications refusent la méthode moderne
+        champ.select();
+        copie = document.execCommand("copy");
+    }
+
+    bouton.textContent = copie ? "Lien copié !" : "Copiez le lien sélectionné";
+    setTimeout(() => bouton.textContent = "Copier le lien", 2500);
+});
 
 // =====================================
 // FONCTION POUR SECURISER LE TEXTE HTML
@@ -2575,6 +2643,12 @@ document.getElementById("form-personnalisation-boutique")
 
             document.getElementById("nom-vendeur").textContent =
                 donnees.get("nom");
+
+            // Le lien suit le nom de la boutique : on l'actualise
+            fetch("/api/mon-compte", { cache: "no-store" })
+                .then(compte => compte.json())
+                .then(afficherLien)
+                .catch(console.error);
 
         } catch (erreur) {
             console.error("Erreur personnalisation :", erreur);

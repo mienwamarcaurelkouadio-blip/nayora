@@ -139,6 +139,9 @@ app.use("/api/vendeur", routesVendeurCommandes(connexion, verifierVendeur));
 // COULEURS ET STYLE DES BOUTIQUES
 app.use("/api", require("./routes-apparence")(connexion, verifierVendeur));
 
+// LIENS LISIBLES DES BOUTIQUES (le routeur est branché tout en bas du fichier)
+const liensBoutiques = require("./routes-liens")(connexion);
+
 // =================================
 // JOURNAL DES REQUETES
 // =================================
@@ -2590,7 +2593,10 @@ b.image_couverture AS boutique_couverture
             });
         }
 
-        res.json(resultats[0]);
+        res.json({
+            ...resultats[0],
+            boutique_lien: await liensBoutiques.lienDeLaBoutique(resultats[0].boutique_id)
+        });
 
     } catch (erreur) {
 
@@ -2646,7 +2652,7 @@ app.router.stack.forEach(route => {
     }
 });
 // Liens lisibles des boutiques : à garder après toutes les autres routes
-app.use(require("./routes-liens")(connexion));
+app.use(liensBoutiques.router);
 
 app.listen(port, () => {
     console.log(`Serveur lancé sur http://localhost:${port}`);

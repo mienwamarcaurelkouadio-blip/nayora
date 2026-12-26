@@ -172,7 +172,7 @@ document.getElementById("form-inscription").addEventListener("submit", async (e)
 
         setTimeout(() => {
             window.location.href =
-                donnees.role === "vendeur" ? "/vendeur.html" : "/";
+                donnees.role === "vendeur" ? "/vendeur.html?bienvenue=1" : "/";
         }, 1000);
 
     } catch (erreur) {
