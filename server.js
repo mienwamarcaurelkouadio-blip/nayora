@@ -2645,6 +2645,9 @@ app.router.stack.forEach(route => {
         });
     }
 });
+// Liens lisibles des boutiques : à garder après toutes les autres routes
+app.use(require("./routes-liens")(connexion));
+
 app.listen(port, () => {
     console.log(`Serveur lancé sur http://localhost:${port}`);
 });

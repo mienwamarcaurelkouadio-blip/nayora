@@ -9,7 +9,7 @@ console.log("SCRIPT NAYORA ACTUEL CHARGÉ");
 const parametres = new URLSearchParams(window.location.search);
 const chemin = window.location.pathname.toLowerCase();
 
-const boutiqueId = parametres.get("id") ||
+const boutiqueId = window.BOUTIQUE_ID || parametres.get("id") ||
     (chemin.endsWith("/moodies.html") ? "2" : null);
 
 let panier = JSON.parse(localStorage.getItem("panier")) || [];

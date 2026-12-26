@@ -31,7 +31,7 @@
         contraste(principale, fond) >= 3 ? principale : texteSur(fond);
 
     // ---------- Page de la boutique ----------
-    const id = new URLSearchParams(location.search).get("id");
+    const id = window.BOUTIQUE_ID || new URLSearchParams(location.search).get("id");
     const hero = document.querySelector(".boutique-hero");
 
     if (hero && id) {
