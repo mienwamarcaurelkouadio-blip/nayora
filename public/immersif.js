@@ -11,14 +11,38 @@
 
     // ---------- Décor ----------
     const section = document.createElement("section");
-    section.style.cssText = "height:500vh;position:relative;background:#07060d";
+    section.style.cssText = "height:500vh;position:relative";
     const scene = document.createElement("div");
     scene.style.cssText = "position:sticky;top:0;height:100vh;overflow:hidden;perspective:900px";
     const toile = document.createElement("canvas");
-    toile.style.cssText = "width:100%;height:100%;display:block";
+    // La toile est fixée derrière TOUTE la page
+    toile.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none";
+
+    // Thème sombre et blocs en verre pour le reste de la page
+    const theme = document.createElement("style");
+    theme.textContent = `
+        html { background: #07060d; }
+        body { background: transparent !important; color: #f4f1fa !important; }
+        .hero, #recherche, #boutiques { background: transparent !important; }
+        .navbar { background: #07060dcc !important; border-color: #ffffff22 !important; }
+        .navbar-brand { color: #c9a7ff !important; }
+        .navbar .btn-outline-dark { color: #fff; border-color: #ffffff77; }
+        h1, h2, #boutiques h2 { color: #fff !important; }
+        h1 span, .hero-statistiques strong { color: #c9a7ff !important; }
+        .hero p, .hero-statistiques small, #boutiques .text-muted, #message-recherche { color: #d5cfe3 !important; }
+        .boutique-card, .boutique-content, .hero-image-container {
+            background: #ffffff14 !important; border-color: #ffffff33 !important;
+        }
+        .boutique-card { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .boutique-content h3, .boutique-content h4, .boutique-content strong { color: #fff !important; }
+        .boutique-content p, .boutique-content small { color: #d5cfe3 !important; }
+        footer { background: #17102399 !important; }
+    `;
+    document.head.append(theme);
     const legende = document.createElement("p");
     legende.style.cssText = "position:absolute;bottom:30px;width:100%;text-align:center;color:#fff;font-weight:700;letter-spacing:3px;margin:0";
-    scene.append(toile, legende);
+    scene.append(legende);
+    document.body.prepend(toile);
     section.append(scene);
     document.querySelector(".hero").before(section);
     const ctx = toile.getContext("2d");
@@ -26,8 +50,8 @@
     let L, H, taille;
     function redimensionner() {
         const densite = Math.min(devicePixelRatio || 1, 1.5);
-        L = scene.clientWidth;
-        H = scene.clientHeight;
+        L = innerWidth;
+        H = innerHeight;
         toile.width = L * densite;
         toile.height = H * densite;
         ctx.setTransform(densite, 0, 0, densite, 0, 0);
@@ -118,7 +142,7 @@
 
     // ---------- Animation ----------
     const legendes = ["FAITES DÉFILER", "UN UNIVERS DE BOUTIQUES", "BIENVENUE SUR NAYORA", "CHOISISSEZ VOTRE BOUTIQUE", "ACHETEZ. SOURIEZ. RECOMMENCEZ."];
-    let avance = 0, sourisX = 0, visible = false, image = 0;
+    let avance = 0, sourisX = 0;
     addEventListener("pointermove", e => sourisX = e.clientX / innerWidth - .5);
 
     function dessiner(temps) {
@@ -127,12 +151,17 @@
         avance += (cible - avance) * .08; // mouvement fluide
 
         const etape = avance * 4;
+        // Après l'introduction, les particules continuent de se transformer
+        const suite = Math.max(0, -cadre.bottom + H);
         const n = Math.min(3, Math.floor(etape));
-        const m = doux(limiter((etape - n - .1) / .8));
+        const m = suite > 0
+            ? (Math.cos(suite / 500) + 1) / 2
+            : doux(limiter((etape - n - .1) / .8));
         const texte = legendes[Math.round(etape)];
         if (legende.textContent !== texte) legende.textContent = texte;
 
         ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
         ctx.fillStyle = "rgba(7,6,13,.35)"; // voile : laisse des traînées
         ctx.fillRect(0, 0, L, H);
         ctx.globalCompositeOperation = "lighter"; // les lumières s'additionnent
@@ -167,7 +196,8 @@
             const echelle = 3 / (3 + rz);
             const d = Math.max(.6, 1.9 * echelle);
             ctx.fillStyle = p.couleur;
-            ctx.globalAlpha = limiter(echelle - .35);
+            // Plus discret derrière le contenu, pour que le texte reste lisible
+            ctx.globalAlpha = limiter(echelle - .35) * (1 - .55 * limiter(suite / H));
             ctx.fillRect(L / 2 + rx * taille * echelle, H / 2 + y * taille * echelle, d, d);
         });
         ctx.globalAlpha = 1;
@@ -188,13 +218,8 @@
         });
         legende.style.zIndex = 300;
 
-        if (visible) image = requestAnimationFrame(dessiner);
+        requestAnimationFrame(dessiner); // en pause tout seul si l'onglet est caché
     }
 
-    // Ne rien calculer quand l'introduction n'est plus à l'écran (batterie)
-    new IntersectionObserver(([entree]) => {
-        visible = entree.isIntersecting;
-        cancelAnimationFrame(image);
-        if (visible) image = requestAnimationFrame(dessiner);
-    }).observe(section);
+    requestAnimationFrame(dessiner);
 })();
