@@ -136,6 +136,9 @@ const routesVendeurCommandes = require("./routes-vendeur-commandes");
 
 app.use("/api/vendeur", routesVendeurCommandes(connexion, verifierVendeur));
 
+// COULEURS ET STYLE DES BOUTIQUES
+app.use("/api", require("./routes-apparence")(connexion, verifierVendeur));
+
 // =================================
 // JOURNAL DES REQUETES
 // =================================
