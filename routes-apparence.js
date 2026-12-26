@@ -3,15 +3,6 @@ const express = require("express");
 
 const STYLES = ["elegant", "moderne", "colore"];
 
-// Luminosité d'une couleur "#RRGGBB" : 0 = noir, 1 = blanc (formule du W3C).
-function luminosite(couleur) {
-    const [r, v, b] = [1, 3, 5].map(i => {
-        const c = parseInt(couleur.slice(i, i + 2), 16) / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * v + 0.0722 * b;
-}
-
 module.exports = function (connexion, verifierVendeur) {
     const router = express.Router();
     const db = connexion.promise();
@@ -45,14 +36,6 @@ module.exports = function (connexion, verifierVendeur) {
         // Format strict : ces valeurs finissent dans le CSS de la page.
         if (!hex.test(principale) || !hex.test(fond) || !STYLES.includes(style)) {
             return res.status(400).json({ message: "Couleur ou style invalide." });
-        }
-
-        // Lisibilité : texte blanc sur les boutons, texte sombre sur le fond.
-        if (luminosite(principale) > 0.18) {
-            return res.status(400).json({ message: "Choisissez une couleur principale plus foncée." });
-        }
-        if (luminosite(fond) < 0.7) {
-            return res.status(400).json({ message: "Choisissez une couleur de fond plus claire." });
         }
 
         try {

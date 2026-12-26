@@ -7,6 +7,29 @@
         colore: { police: "'DM Sans', sans-serif", rayon: "28px", bouton: "30px", bord: "3px" }
     };
 
+    // ---------- Lisibilité : le texte s'adapte aux couleurs choisies ----------
+    // Luminosité d'une couleur "#RRGGBB" : 0 = noir, 1 = blanc (formule du W3C).
+    function luminosite(couleur) {
+        const [r, v, b] = [1, 3, 5].map(i => {
+            const c = parseInt(couleur.slice(i, i + 2), 16) / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    }
+
+    const contraste = (a, b) => {
+        const [clair, fonce] = [luminosite(a), luminosite(b)].sort((x, y) => y - x);
+        return (clair + 0.05) / (fonce + 0.05);
+    };
+
+    // Blanc ou noir : celui qui se lit le mieux sur cette couleur
+    const texteSur = couleur =>
+        contraste(couleur, "#ffffff") >= contraste(couleur, "#000000") ? "#ffffff" : "#000000";
+
+    // Garder la couleur du vendeur pour un titre seulement si elle reste lisible
+    const titreSur = (principale, fond) =>
+        contraste(principale, fond) >= 3 ? principale : texteSur(fond);
+
     // ---------- Page de la boutique ----------
     const id = new URLSearchParams(location.search).get("id");
     const hero = document.querySelector(".boutique-hero");
@@ -18,22 +41,35 @@
                 if (!a || !STYLES[a.style]) return;
                 const s = STYLES[a.style];
                 const p = a.couleur_principale;
+                const f = a.couleur_fond;
+                const surP = texteSur(p);
+                const surF = texteSur(f);
                 const css = document.createElement("style");
                 css.textContent = `
                     :root { --bordeaux: ${p}; --creme: ${a.couleur_fond}; }
                     h1, h2, h3, h4, h5, .navbar-brand { font-family: ${s.police} !important; }
                     .boutique-hero, body.boutique-atelier .boutique-hero { background-color: ${p}; }
-                    .boutique-hero { background-image: linear-gradient(135deg, #0006, #0000); }
+                    body:not(.boutique-atelier) .boutique-hero:not([style*="url"]) { background-image: none; }
+                    body:not(.boutique-atelier) .boutique-hero:not([style*="url"]) :is(#boutique-nom, #boutique-description, .hero-tag) {
+                        color: ${surP} !important; text-shadow: none;
+                    }
+                    .products-section .section-label, .products-section .section-title {
+                        color: ${titreSur(p, f)};
+                    }
+                    .products-section .section-description { color: ${surF}; }
+                    #liste-produits > div:not(:has(.card)) { color: ${surF}; }
+                    #liste-produits .card-title { color: ${titreSur(p, "#ffffff")}; }
                     .products-section { background: ${a.couleur_fond}; }
                     #liste-produits .card { border: ${s.bord} solid ${p}33; border-radius: ${s.rayon}; }
                     #liste-produits .btn, #liste-produits button, .btn-contact {
-                        background: ${p}; border-color: ${p}; border-radius: ${s.bouton};
+                        background: ${p}; color: ${surP}; border-color: ${titreSur(p, "#ffffff")};
+                        border-radius: ${s.bouton};
                     }
                     #liste-produits .btn:hover, #liste-produits button:hover, .btn-contact:hover {
-                        background: ${p}; color: #fff; filter: brightness(.85);
+                        background: ${p}; color: ${surP}; filter: brightness(.9);
                     }
                     footer { background: ${p}; }
-                    footer p { color: #fff; }
+                    footer h5, footer p { color: ${surP}; }
                 `;
                 document.head.append(css);
             })
@@ -57,9 +93,10 @@
         apercu.style.background = fond.value;
         apercu.style.borderRadius = s.rayon;
         apercu.style.border = `${s.bord} solid ${principale.value}`;
-        titre.style.color = principale.value;
+        titre.style.color = titreSur(principale.value, fond.value);
         titre.style.fontFamily = s.police;
         bouton.style.background = principale.value;
+        bouton.style.color = texteSur(principale.value);
         bouton.style.borderRadius = s.bouton;
     }
 
