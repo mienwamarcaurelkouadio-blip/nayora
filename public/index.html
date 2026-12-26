@@ -83,6 +83,11 @@ body {
     transition: transform .3s ease;
 }
 
+.logo-marque {
+    height: 44px;
+    width: auto;
+}
+
 .navbar-brand:hover {
     transform: scale(1.05);
 }
@@ -558,7 +563,9 @@ footer p {
 
 <nav class="navbar navbar-expand-lg shadow-sm">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="index.html">NAYORA.</a>
+        <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" href="index.html">
+            <img src="/logo-nayora.png" alt="" class="logo-marque">NAYORA
+        </a>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="/connexion-client.html"
@@ -694,7 +701,7 @@ footer p {
 </section>
 
 <footer class="text-white text-center py-4">
-    <h5 class="fw-bold">NAYORA.</h5>
+    <h5 class="fw-bold">NAYORA</h5>
     <p class="mb-0">© 2026 NAYORA - Tous droits réservés.</p>
 </footer>
 
