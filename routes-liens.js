@@ -34,6 +34,35 @@ function trouverBoutique(boutiques, lien) {
     return boutiques.find(b => creerLien(b.nom) === lien);
 }
 
+// Neutralise le HTML saisi par les vendeurs
+const echapper = texte => String(texte).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+})[c]);
+
+// Aperçu affiché par WhatsApp et les réseaux sociaux quand le lien est partagé.
+// Ils n'exécutent pas le JavaScript de la page : c'est au serveur de l'écrire.
+function balisesApercu(boutique, site) {
+    const titre = echapper(`${boutique.nom} | NAYORA`);
+    const texte = echapper(
+        boutique.slogan || boutique.description || "Découvrez notre boutique sur NAYORA."
+    );
+    const balises = [
+        `<title>${titre}</title>`,
+        `<meta property="og:title" content="${titre}">`,
+        `<meta property="og:description" content="${texte}">`
+    ];
+
+    let image = boutique.logo || boutique.image_couverture;
+    if (image) {
+        if (!/^https?:/.test(image)) image = `${site}/${encodeURI(image.replace(/^\//, ""))}`;
+        // Cloudinary fournit une version légère : WhatsApp ignore les images trop lourdes
+        image = image.replace("/image/upload/", "/image/upload/c_pad,w_600,h_600,q_auto,f_jpg/");
+        balises.push(`<meta property="og:image" content="${echapper(image)}">`);
+    }
+
+    return balises.join("\n    ");
+}
+
 module.exports = function (connexion) {
     const router = express.Router();
 
@@ -75,11 +104,24 @@ module.exports = function (connexion) {
             const boutique = trouverBoutique(await lireBoutiques(), creerLien(req.params.lien));
             if (boutique?.statut !== "active") return next();
 
-            const fichier = boutique.id === 2 ? "moodies.html" : "boutique.html";
-            const page = await fs.readFile(path.join(__dirname, "public", fichier), "utf8");
+            // Moodies a sa propre page, avec son propre titre
+            const estMoodies = boutique.id === 2;
+            const fichier = estMoodies ? "moodies.html" : "boutique.html";
+            let page = await fs.readFile(path.join(__dirname, "public", fichier), "utf8");
 
             // La page apprend quelle boutique afficher
-            res.send(page.replace("<head>", `<head>\n<script>window.BOUTIQUE_ID = "${boutique.id}";</script>`));
+            page = page.replace("<head>", `<head>\n<script>window.BOUTIQUE_ID = "${boutique.id}";</script>`);
+
+            if (!estMoodies) {
+                const [[details]] = await connexion.promise().query(
+                    "SELECT nom, slogan, description, logo, image_couverture FROM boutiques WHERE id = ?",
+                    [boutique.id]
+                );
+                const balises = balisesApercu(details, `https://${req.get("host")}`);
+                page = page.replace(/<title>.*?<\/title>/, () => balises);
+            }
+
+            res.send(page);
         } catch (erreur) {
             console.error("Lien boutique :", erreur.message);
             next();
