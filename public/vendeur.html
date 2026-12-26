@@ -2031,7 +2031,7 @@ function notifierNouvelleCommande(commande) {
             <div>
                 <strong>Nouvelle commande reçue !</strong>
                 <div class="mt-2">Commande #${commande.id}</div>
-                <div>Client : ${commande.nom_client || "Client"}</div>
+                <div>Client : ${echapperHTML(commande.nom_client || "Client")}</div>
             </div>
             <button type="button" class="btn-close btn-close-white"
                     aria-label="Fermer"></button>

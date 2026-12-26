@@ -463,6 +463,36 @@ app.get("/api/admin/commissions", verifierAdmin, (req, res) => {
     });
 });
 
+// Suspendre ou réactiver une boutique
+app.put("/api/admin/boutiques/:id/statut", verifierAdmin, (req, res) => {
+
+    const id = Number(req.params.id);
+    const { statut } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0 || !["active", "suspendue"].includes(statut)) {
+        return res.status(400).json({ message: "Demande invalide." });
+    }
+
+    connexion.query(
+        "UPDATE boutiques SET statut = ? WHERE id = ?",
+        [statut, id],
+        (erreur, resultat) => {
+            if (erreur) {
+                console.error("Erreur statut boutique :", erreur.message);
+                return res.status(500).json({ message: "Impossible de modifier la boutique." });
+            }
+
+            if (resultat.affectedRows === 0) {
+                return res.status(404).json({ message: "Boutique introuvable." });
+            }
+
+            res.json({
+                message: statut === "active" ? "Boutique réactivée." : "Boutique suspendue."
+            });
+        }
+    );
+});
+
 app.get("/api/admin/administrateurs", verifierAdmin, (req, res) => {
 
     const sql = `
@@ -684,7 +714,9 @@ app.get("/api/produits", (req, res) => {
 
     const boutiqueId = req.query.boutique_id;
 
-    let sql = "SELECT * FROM produits";
+    // Les produits d'une boutique suspendue ne sont plus affichés
+    let sql = `SELECT * FROM produits WHERE (boutique_id IS NULL
+        OR boutique_id IN (SELECT id FROM boutiques WHERE statut = 'active'))`;
     let valeurs = [];
 
     // Si une boutique précise est demandée
@@ -698,7 +730,7 @@ app.get("/api/produits", (req, res) => {
             });
         }
 
-        sql += " WHERE boutique_id = ?";
+        sql += " AND boutique_id = ?";
         valeurs.push(id);
     }
 
@@ -1319,6 +1351,17 @@ FOR UPDATE
                     throw new Error("Un produit de votre panier n'existe plus.");
                 }
 
+                const boutiquesSuspendues = await executer(
+                    `SELECT p.id FROM produits p
+                     INNER JOIN boutiques b ON b.id = p.boutique_id
+                     WHERE p.id IN (${placeholders}) AND b.statut <> 'active'`,
+                    ids
+                );
+
+                if (boutiquesSuspendues.length > 0) {
+                    throw new Error("Cette boutique n'est plus disponible.");
+                }
+
               let sousTotal = 0;
 const prixParProduit = new Map();
 
@@ -1492,7 +1535,8 @@ for (const boutiqueId of boutiquesConcernees) {
 
                     const erreurStock =
                         erreur.message.startsWith("Stock insuffisant") ||
-                        erreur.message.includes("n'existe plus");
+                        erreur.message.includes("n'existe plus") ||
+                        erreur.message.includes("n'est plus disponible");
 
                     res.status(erreurStock ? 409 : 500).json({
                         message: erreur.message

@@ -285,7 +285,7 @@ async function chargerBoutiques() {
     const tableau = document.getElementById("table-boutiques");
 
     tableau.innerHTML = `
-        <tr><td colspan="4" class="text-center">Chargement...</td></tr>
+        <tr><td colspan="5" class="text-center">Chargement...</td></tr>
     `;
 
     try {
@@ -296,7 +296,7 @@ async function chargerBoutiques() {
 
         if (!boutiques.length) {
             tableau.innerHTML = `
-                <tr><td colspan="4" class="text-center">Aucune boutique.</td></tr>
+                <tr><td colspan="5" class="text-center">Aucune boutique.</td></tr>
             `;
             return;
         }
@@ -315,6 +315,12 @@ async function chargerBoutiques() {
                         <div class="small text-muted">${echapperHTML(boutique.vendeur_telephone)}</div>
                     </td>
                     <td>${echapperHTML(boutique.statut)}</td>
+                    <td>
+                        <button class="btn btn-sm ${boutique.statut === "active" ? "btn-outline-danger" : "btn-success"}"
+                                onclick="changerStatutBoutique(${Number(boutique.id)}, '${boutique.statut === "active" ? "suspendue" : "active"}')">
+                            ${boutique.statut === "active" ? "Suspendre" : "Réactiver"}
+                        </button>
+                    </td>
                 </tr>
             `;
         });
@@ -421,6 +427,28 @@ async function chargerAdministrateurs() {
                 ${echapperHTML(erreur.message)}
             </td></tr>
         `;
+    }
+}
+
+
+async function changerStatutBoutique(id, statut) {
+    const question = statut === "suspendue"
+        ? "Suspendre cette boutique ? Elle ne sera plus visible par les clients."
+        : "Réactiver cette boutique ?";
+
+    if (!confirm(question)) return;
+
+    try {
+        const resultat = await requete(`/api/admin/boutiques/${id}/statut`, {
+            method: "PUT",
+            body: JSON.stringify({ statut })
+        });
+
+        afficherMessage(resultat.message);
+        chargerBoutiques();
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "danger");
     }
 }
 

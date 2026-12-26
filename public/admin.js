@@ -1,3 +1,10 @@
+// Neutralise le HTML saisi par les clients et les vendeurs
+function echapper(texte) {
+    return String(texte ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[c]);
+}
+
 
 /* =================================
    1. RECUPERER LES ELEMENTS HTML
@@ -57,14 +64,14 @@ async function chargerProduits() {
                     <td>
                         <img
                             src="/${encodeURIComponent(produit.image)}"
-                            alt="${produit.nom}"
+                            alt="${echapper(produit.nom)}"
                             width="55"
                             height="55"
                             style="object-fit:cover;border-radius:8px;"
                         >
                     </td>
 
-                    <td>${produit.nom}</td>
+                    <td>${echapper(produit.nom)}</td>
 
                     <td>${produit.prix} FCFA</td>
 
@@ -305,7 +312,7 @@ async function chargerCommandes() {
             commandes.forEach(commande => {
 
                 const produits = commande.produits.map(produit =>
-                    `${produit.nom} x ${produit.quantite}`
+                    `${echapper(produit.nom)} x ${produit.quantite}`
                 ).join("<br>");
 
                 const date = new Date(commande.date_commande)
@@ -313,13 +320,13 @@ async function chargerCommandes() {
 
                     const personnalisation = commande.photo_personnalisee_url
     ? `
-        <a href="${commande.photo_personnalisee_url}" target="_blank" rel="noopener">
-            <img src="${commande.photo_personnalisee_url}"
+        <a href="${echapper(commande.photo_personnalisee_url)}" target="_blank" rel="noopener">
+            <img src="${echapper(commande.photo_personnalisee_url)}"
                  alt="Photo du client"
                  style="width:65px;height:65px;object-fit:cover;border-radius:8px;">
         </a>
         <br>
-        <strong>Cadre ${commande.taille_cadre || "Non précisé"}</strong>
+        <strong>Cadre ${echapper(commande.taille_cadre || "Non précisé")}</strong>
       `
     : "Aucune";
 
@@ -354,8 +361,8 @@ function obtenirCouleurStatut(statut) {
                         <td>#${commande.id}</td>
 
                         <td>
-                            <strong>${commande.nom_client}</strong><br>
-                            <small>${commande.telephone}</small>
+                            <strong>${echapper(commande.nom_client)}</strong><br>
+                            <small>${echapper(commande.telephone)}</small>
                         </td>
 
                         <td>${produits}</td>
@@ -365,7 +372,7 @@ function obtenirCouleurStatut(statut) {
 <td>
     <strong>${commande.total} FCFA</strong>
 </td>
-                        <td>${commande.mode_reception}</td>
+                        <td>${echapper(commande.mode_reception)}</td>
 
                         <td>${date}</td>
 

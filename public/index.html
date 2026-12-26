@@ -711,10 +711,16 @@ async function chargerBoutiques() {
             return;
         }
 
+        // Neutraliser le HTML saisi par les vendeurs avant de l'afficher
+        const echapper = texte => String(texte).replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        })[c]);
+
         liste.innerHTML = boutiques.map(boutique => {
             const nom = boutique.nom || "Boutique";
             const logo = boutique.logo
-                ? encodeURI(boutique.logo.startsWith("/") ? boutique.logo : "/" + boutique.logo)
+                // Les logos Cloudinary commencent par https:// : ne rien ajouter devant
+                ? encodeURI(/^(https?:\/\/|\/)/.test(boutique.logo) ? boutique.logo : "/" + boutique.logo)
                 : "https://placehold.co/600x400?text=Boutique";
 const description = boutique.description || "Découvrez les produits de cette boutique.";
 
@@ -725,15 +731,15 @@ const description = boutique.description || "Découvrez les produits de cette bo
                 <div class="col-md-6 col-lg-4">
                     <article class="boutique-card">
                         <img
-                            src="${logo}"
-                            alt="${nom}"
+                            src="${echapper(logo)}"
+                            alt="${echapper(nom)}"
                             class="boutique-logo"
                             onerror="this.src='https://placehold.co/600x400?text=Boutique'"
                         >
 
                         <div class="boutique-content">
-                            <h4 class="fw-bold">${nom}</h4>
-                            <p class="text-muted">${description}</p>
+                            <h4 class="fw-bold">${echapper(nom)}</h4>
+                            <p class="text-muted">${echapper(description)}</p>
 
                             <a href="${destination}" class="btn-nayora">
                                 Visiter la boutique →
