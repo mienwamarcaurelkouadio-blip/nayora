@@ -537,7 +537,20 @@ footer p {
 }
 
 
-    </style>
+    
+/* Photos des boutiques affichées en entier, sans rognage */
+.boutique-card .boutique-logo {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: var(--violet-light);
+}
+
+.boutique-card:hover .boutique-logo {
+    transform: none; /* le zoom au survol recouperait les bords */
+}
+
+</style>
 </head>
 
 <body>
