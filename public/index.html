@@ -88,6 +88,25 @@ body {
     width: auto;
 }
 
+.bouton-whatsapp {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1000;
+    padding: 12px 18px;
+    border-radius: 30px;
+    background: #128c4a;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .25);
+}
+
+.bouton-whatsapp:hover {
+    background: #0e713b;
+    color: white;
+}
+
 .navbar-brand:hover {
     transform: scale(1.05);
 }
@@ -275,7 +294,7 @@ body {
 
 footer {
     background: linear-gradient(120deg, #241b30, #39244c);
-    padding: 45px 15px !important;
+    padding: 45px 15px 90px !important; /* 90px : place pour le bouton WhatsApp */
     position: relative;
 }
 
@@ -556,6 +575,7 @@ footer p {
 }
 
 </style>
+<link rel="icon" type="image/png" href="/icone-nayora.png">
 </head>
 
 <body>
@@ -700,10 +720,17 @@ footer p {
     </div>
 </section>
 
-<footer class="text-white text-center py-4">
+<footer class="text-white text-center pt-4">
     <h5 class="fw-bold">NAYORA</h5>
+    <p class="mb-2">
+        Besoin d'infos ? WhatsApp :
+        <a href="https://wa.me/2250143365890" target="_blank" rel="noopener" class="text-white fw-bold">01 43 36 58 90</a>
+    </p>
     <p class="mb-0">© 2026 NAYORA - Tous droits réservés.</p>
 </footer>
+
+<a href="https://wa.me/2250143365890?text=Bonjour%20NAYORA%2C%20je%20voudrais%20des%20informations."
+   target="_blank" rel="noopener" class="bouton-whatsapp">💬 Infos sur WhatsApp</a>
 
 <script src="recherche.js"></script>
 
