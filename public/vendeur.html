@@ -794,8 +794,9 @@ body {
         <h5 id="titre-lien" class="mb-1">Le lien de votre boutique</h5>
         <p class="text-muted mb-3">Partagez-le à vos clients : il ouvre directement votre boutique.</p>
 
-        <input type="text" id="lien-boutique" class="form-control mb-3" readonly
-               aria-label="Lien de votre boutique">
+        <!-- text-break : l'adresse passe à la ligne au lieu d'être coupée sur téléphone -->
+        <a id="lien-boutique" class="d-block border rounded-3 p-3 mb-3 text-break fw-semibold"
+           target="_blank" rel="noopener"></a>
 
         <div class="d-flex flex-wrap gap-2">
             <button type="button" id="btn-copier-lien" class="btn btn-primary">Copier le lien</button>
@@ -1355,7 +1356,10 @@ function afficherLien(utilisateur) {
     // location.origin : le lien restera bon si le site change d'adresse
     const lien = `${location.origin}/${utilisateur.boutique_lien}`;
 
-    document.getElementById("lien-boutique").value = lien;
+    const affichage = document.getElementById("lien-boutique");
+    affichage.textContent = lien;
+    affichage.href = lien;
+
     document.getElementById("btn-voir-boutique").href = lien;
     document.getElementById("btn-partager-whatsapp").href =
         "https://wa.me/?text=" + encodeURIComponent(
@@ -1372,14 +1376,14 @@ function afficherLien(utilisateur) {
 
 document.getElementById("btn-copier-lien").addEventListener("click", async evenement => {
     const bouton = evenement.currentTarget;
-    const champ = document.getElementById("lien-boutique");
+    const lien = document.getElementById("lien-boutique");
     let copie = true;
 
     try {
-        await navigator.clipboard.writeText(champ.value);
+        await navigator.clipboard.writeText(lien.textContent);
     } catch {
         // Certains navigateurs intégrés aux applications refusent la méthode moderne
-        champ.select();
+        getSelection().selectAllChildren(lien);
         copie = document.execCommand("copy");
     }
 
