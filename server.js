@@ -675,6 +675,11 @@ app.get("/api/recherche", (req, res) => {
     });
 });
 
+// Numéro Wave affiché aux clients sur la page de commande (réglé dans Render).
+app.get("/api/paiement-wave", (req, res) => {
+    res.json({ numero: process.env.WAVE_NUMERO || null });
+});
+
 app.get("/api/produits", (req, res) => {
 
     const boutiqueId = req.query.boutique_id;

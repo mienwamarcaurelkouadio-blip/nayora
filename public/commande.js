@@ -29,6 +29,26 @@ if (optionWave && boutiqueId !== "1") {
 }
 const infosWave = document.getElementById("infos-wave");
 
+// Afficher le numéro AVANT que le client fasse son transfert
+async function chargerNumeroWave() {
+    const affichage = document.getElementById("numero-wave");
+    if (!affichage) return;
+
+    try {
+        const reponse = await fetch("/api/paiement-wave", { cache: "no-store" });
+        if (!reponse.ok) throw new Error("Réponse invalide");
+
+        const { numero } = await reponse.json();
+        affichage.textContent = numero || "indisponible, choisissez un autre paiement";
+
+    } catch (erreur) {
+        console.error(erreur);
+        affichage.textContent = "indisponible, rechargez la page";
+    }
+}
+
+chargerNumeroWave();
+
 if (modePaiement && infosWave) {
     modePaiement.addEventListener("change", function () {
         infosWave.style.display =
