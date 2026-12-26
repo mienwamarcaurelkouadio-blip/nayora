@@ -634,6 +634,33 @@ footer p {
     </div>
 </section>
 
+<section id="recherche" class="pt-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-4">Rechercher un produit</h2>
+
+        <form id="formulaire-recherche" class="row g-2 justify-content-center" role="search">
+            <div class="col-12 col-md-6">
+                <input type="search" id="champ-recherche" class="form-control form-control-lg"
+                       placeholder="Que cherchez-vous ?" aria-label="Rechercher un produit"
+                       minlength="2" maxlength="80" required>
+            </div>
+            <div class="col-7 col-md-3">
+                <select id="tri-recherche" class="form-select form-select-lg" aria-label="Trier les résultats">
+                    <option value="recent">Plus récents</option>
+                    <option value="prix_asc">Prix croissant</option>
+                    <option value="prix_desc">Prix décroissant</option>
+                </select>
+            </div>
+            <div class="col-5 col-md-auto d-grid">
+                <button type="submit" class="btn-nayora border-0">Rechercher</button>
+            </div>
+        </form>
+
+        <p id="message-recherche" class="text-center text-muted mt-3" aria-live="polite"></p>
+        <div class="row g-4" id="resultats-recherche"></div>
+    </div>
+</section>
+
 <section id="boutiques" class="py-5">
     <div class="container">
 
@@ -657,6 +684,8 @@ footer p {
     <h5 class="fw-bold">NAYORA.</h5>
     <p class="mb-0">© 2026 NAYORA - Tous droits réservés.</p>
 </footer>
+
+<script src="recherche.js"></script>
 
 <script>
 async function chargerBoutiques() {

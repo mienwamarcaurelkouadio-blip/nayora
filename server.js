@@ -198,7 +198,14 @@ app.post("/api/upload-photo", upload.single("photo"), async (req, res) => {
 // ENVOI DES IMAGES DES PRODUITS
 // =================================
 
-app.post("/api/upload-produit", upload.single("photo"), async (req, res) => {
+// Réservé aux administrateurs et aux vendeurs connectés.
+// La vérification passe AVANT multer : un inconnu n'envoie aucun fichier.
+function verifierAdminOuVendeur(req, res, next) {
+    if (req.session.admin) return next();
+    return verifierVendeur(req, res, next);
+}
+
+app.post("/api/upload-produit", verifierAdminOuVendeur, upload.single("photo"), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -575,6 +582,60 @@ app.post("/api/panier", (req, res) => {
 // RÉCUPÉRER TOUTES LES BOUTIQUES ACTIVES
 // =====================================
 
+
+// =====================================
+// RECHERCHE DE PRODUITS (toutes les boutiques actives)
+// Exemple : /api/recherche?q=cadre&tri=prix_asc
+// =====================================
+app.get("/api/recherche", (req, res) => {
+
+    const terme = String(req.query.q || "").trim().slice(0, 80);
+
+    if (terme.length < 2) {
+        return res.status(400).json({
+            message: "Saisissez au moins 2 caractères."
+        });
+    }
+
+    // Seules ces valeurs sont acceptées : le texte du visiteur
+    // n'est jamais collé directement dans le SQL.
+    const tris = {
+        recent: "p.id DESC",
+        prix_asc: "prix ASC, p.id DESC",
+        prix_desc: "prix DESC, p.id DESC"
+    };
+    const ordre = Object.hasOwn(tris, req.query.tri) ? tris[req.query.tri] : tris.recent;
+
+    // "%" et "_" ont un sens spécial dans LIKE : on les neutralise.
+    const motif = "%" + terme.replace(/[\\%_]/g, "\\$&") + "%";
+
+    // Les cadres personnalisés (30005 et 120005) commencent à 7 500 FCFA (format A4).
+    const sql = `
+        SELECT
+            p.id, p.nom, p.description, p.image, p.stock,
+            CASE WHEN p.id IN (30005, 120005) THEN 7500 ELSE p.prix END AS prix,
+            p.id IN (30005, 120005) AS prix_variable,
+            b.id AS boutique_id,
+            b.nom AS boutique_nom
+        FROM produits p
+        INNER JOIN boutiques b ON b.id = p.boutique_id
+        WHERE b.statut = 'active'
+          AND (p.nom LIKE ? OR p.description LIKE ?)
+        ORDER BY ${ordre}
+        LIMIT 48
+    `;
+
+    connexion.query(sql, [motif, motif], (erreur, resultats) => {
+        if (erreur) {
+            console.error("Erreur recherche :", erreur.message);
+            return res.status(500).json({
+                message: "La recherche est momentanément indisponible."
+            });
+        }
+
+        res.json(resultats);
+    });
+});
 
 app.get("/api/produits", (req, res) => {
 
