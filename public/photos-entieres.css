@@ -1,0 +1,13 @@
+/* Photos des produits affichées en entier (Moodies et Graduation Souvenirs). */
+body.photos-entieres #liste-produits .card img.card-img-top {
+    height: auto !important;          /* remplace la hauteur fixe de 220px */
+    aspect-ratio: 4 / 5;              /* cadre vertical, identique sur toutes les cartes */
+    object-fit: contain !important;   /* image entière, sans rognage */
+    background: #f6f3f1;
+    padding: 8px;
+}
+
+/* Pas de zoom au survol : il recouperait les bords */
+body.photos-entieres #liste-produits .card:hover img.card-img-top {
+    transform: none;
+}

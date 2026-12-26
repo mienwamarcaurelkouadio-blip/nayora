@@ -392,9 +392,16 @@ body.boutique-atelier .boutique-hero {
             }
         }
     </style>
+<link rel="stylesheet" href="/photos-entieres.css">
 </head>
 
 <body>
+<script>
+    // Graduation Souvenirs (boutique 30001) : photos affichées en entier
+    if (new URLSearchParams(location.search).get("id") === "30001") {
+        document.body.classList.add("photos-entieres");
+    }
+</script>
 
     <!-- NAVIGATION -->
     <header>
