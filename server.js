@@ -2113,17 +2113,37 @@ app.get("/api/test-suivi", (req, res) => {
 // SUIVI DE COMMANDE
 // =================================
 
+// "+225 07 01 02 03 04" et "0701020304" désignent le même numéro.
+const normaliserTelephone = telephone =>
+    String(telephone ?? "").replace(/\D/g, "").replace(/^(00)?225(?=\d{10}$)/, "");
+
+// Les numéros de commande se suivent : on pourrait les deviner un par un.
+// Chaque téléphone a donc droit à 5 essais ratés par quart d'heure.
+const ESSAIS_MAX = 5;
+const essaisSuivi = new Map();
+setInterval(() => essaisSuivi.clear(), 15 * 60 * 1000);
+
 app.post("/api/suivi-commande", (req, res) => {
 
-    console.log("ROUTE SUIVI APPELEE", req.body);
+    const numeroCommande = Number(req.body.numeroCommande);
+    const telephone = normaliserTelephone(req.body.telephone);
 
-    const { numeroCommande, telephone } = req.body;
-
-    if (!numeroCommande || !telephone) {
+    if (!Number.isInteger(numeroCommande) || numeroCommande <= 0 || !telephone) {
         return res.status(400).json({
-            message: "Veuillez remplir tous les champs."
+            message: "Veuillez saisir votre numéro de commande et votre téléphone."
         });
     }
+
+    // L'essai est compté avant la recherche, puis effacé si elle réussit.
+    const essais = (essaisSuivi.get(telephone) || 0) + 1;
+
+    if (essais > ESSAIS_MAX) {
+        return res.status(429).json({
+            message: "Trop d'essais avec ce numéro de téléphone. Réessayez dans 15 minutes."
+        });
+    }
+
+    essaisSuivi.set(telephone, essais);
 
     const sql = `
     SELECT
@@ -2145,15 +2165,16 @@ app.post("/api/suivi-commande", (req, res) => {
             ELSE 0
         END AS atelier_souvenirs
     FROM commandes c
-    WHERE c.id = ? AND c.telephone = ?
+    WHERE c.id = ?
 `;
 
     connexion.query(
         sql,
-        [numeroCommande, telephone],
+        [numeroCommande],
         (erreur, resultats) => {
 
             if (erreur) {
+                essaisSuivi.delete(telephone); // une panne n'est pas la faute du client
                 console.error(erreur.message);
 
                 return res.status(500).json({
@@ -2161,13 +2182,16 @@ app.post("/api/suivi-commande", (req, res) => {
                 });
             }
 
-            if (resultats.length === 0) {
+            const commande = resultats[0];
+
+            // Même message dans les deux cas, pour ne pas révéler qu'une commande existe
+            if (!commande || normaliserTelephone(commande.telephone) !== telephone) {
                 return res.status(404).json({
                     message: "Aucune commande trouvée. Vérifiez votre numéro de commande et votre téléphone."
                 });
             }
 
-           const commande = resultats[0];
+            essaisSuivi.delete(telephone);
 
 res.json({
     ...commande,
@@ -2182,55 +2206,6 @@ res.json({
 });
 
 
-
-// ======================================
-// RETROUVER MES COMMANDES PAR TÉLÉPHONE
-// ======================================
-
-app.post("/api/mes-commandes", (req, res) => {
-
-    const telephone = (req.body.telephone || "").trim();
-
-    if (!telephone) {
-        return res.status(400).json({
-            message: "Veuillez saisir votre numéro de téléphone."
-        });
-    }
-
-    const sql = `
-        SELECT
-            id,
-            nom_client,
-            telephone,
-            statut,
-            total,
-            date_commande,
-            mode_reception
-        FROM commandes
-        WHERE telephone = ?
-        ORDER BY date_commande DESC
-        LIMIT 20
-    `;
-
-    connexion.query(sql, [telephone], (erreur, resultats) => {
-
-        if (erreur) {
-            console.error("Erreur récupération commandes :", erreur);
-
-            return res.status(500).json({
-                message: "Impossible de retrouver vos commandes."
-            });
-        }
-
-        if (resultats.length === 0) {
-            return res.status(404).json({
-                message: "Aucune commande trouvée avec ce numéro."
-            });
-        }
-
-        res.json(resultats);
-    });
-});
 
 // =================================
 // DEMARRER LE SERVEUR

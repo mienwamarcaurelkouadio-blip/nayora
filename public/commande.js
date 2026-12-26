@@ -261,6 +261,9 @@ localStorage.removeItem("boutique_panier");
 localStorage.removeItem("photo_personnalisee");
 localStorage.removeItem("taille_cadre");
 
+// "?." : si ce petit script ne se charge pas, la commande reste bien enregistrée
+window.memoriserCommande?.(resultat.commandeId);
+
 alert(
     "Commande enregistrée avec succès !\n\n" +
     "Votre numéro de commande est : #" + resultat.commandeId +

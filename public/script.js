@@ -294,7 +294,11 @@ if (hero && boutique.image_couverture) {
 
         if (boutique.telephone) {
 
-            const telephone = boutique.telephone.replace(/\D/g, "");
+            let telephone = boutique.telephone.replace(/\D/g, "").replace(/^00/, "");
+
+            // WhatsApp exige l'indicatif du pays. Un numéro ivoirien a 10 chiffres :
+            // on ajoute 225. Plus long, il contient déjà son indicatif.
+            if (telephone.length === 10) telephone = "225" + telephone;
 
             contact.href = `https://wa.me/${telephone}`;
             contact.hidden = false;
