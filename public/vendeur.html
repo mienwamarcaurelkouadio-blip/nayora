@@ -996,6 +996,7 @@ body {
         <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Livrées</p><h3 id="stats-page-livrees">0</h3></div></div>
         <div class="col-md-4"><div class="content-card"><p class="text-muted mb-1">Annulées</p><h3 id="stats-page-annulees">0</h3></div></div>
         <div class="col-12"><div class="content-card"><p class="text-muted mb-1">Chiffre d'affaires livré</p><h3 id="stats-page-ca">0 FCFA</h3></div></div>
+        <div class="col-12"><div class="content-card"><p class="text-muted mb-1">Commission NAYORA (5 % des ventes livrées)</p><h3 id="stats-page-commission">0 FCFA</h3></div></div>
     </div>
 
 </section>
@@ -1991,6 +1992,8 @@ async function chargerStatistiques() {
 
         document.getElementById("stat-ca").textContent = chiffreAffaires;
         document.getElementById("stats-page-ca").textContent = chiffreAffaires;
+        document.getElementById("stats-page-commission").textContent =
+            (Number(stats.commission) || 0).toLocaleString("fr-FR") + " FCFA";
 
     } catch (erreur) {
         console.error("Erreur statistiques :", erreur);

@@ -9,6 +9,7 @@ const { Readable } = require("stream");
 const cloudinary = require("cloudinary").v2;
 
 const connexion = require("./database");
+const { TAUX_COMMISSION, calculerCommission } = require("./commission");
 
 const app = express();
 app.use((req, res, next) => {
@@ -424,6 +425,43 @@ app.get("/api/admin/boutiques", verifierAdmin, (req, res) => {
 // =================================
 // ADMINISTRATEURS
 // =================================
+
+// Commissions NAYORA, boutique par boutique (commandes livrées uniquement)
+app.get("/api/admin/commissions", verifierAdmin, (req, res) => {
+
+    const sql = `
+        SELECT
+            b.id,
+            b.nom,
+            COUNT(DISTINCT cb.commande_id) AS ventes,
+            SUM(dc.quantite * dc.prix_unitaire) AS total_ventes
+        FROM commandes_boutiques cb
+        INNER JOIN boutiques b ON b.id = cb.boutique_id
+        INNER JOIN details_commandes dc ON dc.commande_id = cb.commande_id
+        INNER JOIN produits p
+            ON p.id = dc.produit_id AND p.boutique_id = cb.boutique_id
+        WHERE cb.statut = 'Livrée'
+        GROUP BY b.id, b.nom
+        ORDER BY total_ventes DESC
+    `;
+
+    connexion.query(sql, (erreur, resultats) => {
+        if (erreur) {
+            console.error("Erreur commissions :", erreur.message);
+            return res.status(500).json({
+                message: "Erreur lors du calcul des commissions."
+            });
+        }
+
+        res.json({
+            taux: TAUX_COMMISSION,
+            boutiques: resultats.map(boutique => ({
+                ...boutique,
+                commission: calculerCommission(boutique.total_ventes)
+            }))
+        });
+    });
+});
 
 app.get("/api/admin/administrateurs", verifierAdmin, (req, res) => {
 

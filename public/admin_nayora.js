@@ -90,6 +90,7 @@ document.querySelectorAll("[data-section]").forEach(bouton => {
         // Charger les données de la section
         if (section === "commandes") chargerCommandes();
         if (section === "boutiques") chargerBoutiques();
+        if (section === "commissions") chargerCommissions();
         if (section === "utilisateurs") chargerUtilisateurs();
         if (section === "administrateurs") chargerAdministrateurs();
 
@@ -420,6 +421,37 @@ async function chargerAdministrateurs() {
                 ${echapperHTML(erreur.message)}
             </td></tr>
         `;
+    }
+}
+
+
+// =========================================
+// COMMISSIONS
+// =========================================
+
+async function chargerCommissions() {
+    const tableau = document.getElementById("table-commissions");
+    const fcfa = montant => `${Number(montant).toLocaleString("fr-FR")} F`;
+
+    try {
+        const { boutiques } = await requete("/api/admin/commissions");
+
+        document.getElementById("total-commissions").textContent =
+            fcfa(boutiques.reduce((total, b) => total + b.commission, 0));
+
+        tableau.innerHTML = boutiques.length
+            ? boutiques.map(b => `
+                <tr>
+                    <td>${echapperHTML(b.nom)}</td>
+                    <td>${Number(b.ventes)}</td>
+                    <td>${fcfa(b.total_ventes)}</td>
+                    <td><strong>${fcfa(b.commission)}</strong></td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="4" class="text-center">Aucune vente livrée.</td></tr>`;
+
+    } catch (erreur) {
+        afficherMessage(erreur.message, "danger");
     }
 }
 

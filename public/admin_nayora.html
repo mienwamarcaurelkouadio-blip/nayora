@@ -74,6 +74,7 @@
         <a class="nav-link active" data-section="dashboard">◈ Tableau de bord</a>
         <a class="nav-link" data-section="commandes">▤ Commandes</a>
         <a class="nav-link" data-section="boutiques">▣ Boutiques</a>
+        <a class="nav-link" data-section="commissions">% Commissions</a>
         <a class="nav-link" data-section="utilisateurs">♙ Utilisateurs</a>
         <a class="nav-link" data-section="administrateurs">⚙ Administrateurs</a>
     </div>
@@ -167,6 +168,23 @@
                     <tr><th>Boutique</th><th>Vendeur</th><th>Email</th><th>Statut</th></tr>
                 </thead>
                 <tbody id="table-boutiques"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="commissions" class="section">
+        <h4 class="fw-bold mb-2">Commissions</h4>
+        <p class="text-muted">5 % des ventes livrées, hors frais de livraison.</p>
+        <div class="card stat-card mb-3">
+            <p class="text-muted">Total des commissions</p>
+            <div class="stat-number" id="total-commissions">—</div>
+        </div>
+        <div class="card stat-card table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Boutique</th><th>Commandes livrées</th><th>Ventes</th><th>Votre commission</th></tr>
+                </thead>
+                <tbody id="table-commissions"></tbody>
             </table>
         </div>
     </section>

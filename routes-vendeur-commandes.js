@@ -1,4 +1,5 @@
-﻿
+﻿const { calculerCommission } = require("./commission");
+
 const express = require("express");
 
 module.exports = function (connexion, verifierVendeur) {
@@ -452,7 +453,10 @@ taille_cadre: premiere.taille_cadre,
                 WHERE b.vendeur_id = ?
             `, [vendeurId]);
 
-            res.json(resultats[0]);
+            res.json({
+                ...resultats[0],
+                commission: calculerCommission(resultats[0].chiffre_affaires)
+            });
 
         } catch (erreur) {
             console.error("Statistiques vendeur :", erreur);
